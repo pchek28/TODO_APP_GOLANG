@@ -1,7 +1,6 @@
 include .env
 export
 
-
 export PROJECT_ROOT := $(shell pwd)
 
 env-up:
@@ -60,3 +59,9 @@ migrate-force-up:
 		-path /migrations \
 		-database "postgres://$(POSTGRES_USER):$(POSTGRES_PASSWORD)@todoapp-postgres:5432/$(POSTGRES_DB)?sslmode=disable" \
 		force 1
+
+
+todoapp-run:
+	@export LOGGER_FOLDER=${PROJECT_ROOT}/out/logs; \
+	go mod tidy; \
+	go run cmd/todoapp/main.go
