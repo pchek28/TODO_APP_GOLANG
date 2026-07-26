@@ -24,13 +24,19 @@ type UsersRepository interface {
 
 	GetUser(
 		ctx context.Context,
-		ID int,
+		id int,
 	) (domain.User, error)
 
 	DeleteUser(
 		ctx context.Context,
-		Id int,
+		id int,
 	) error
+
+	PatchUser(
+		ctx context.Context,
+		id int,
+		puser domain.User,
+	) (domain.User, error)
 }
 
 func NewUsersService(
