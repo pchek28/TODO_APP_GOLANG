@@ -1,30 +1,35 @@
 include .env
 export
 
+export UID := $(shell id -u)
+export GID := $(shell id -g)
 export PROJECT_ROOT := $(shell pwd)
+
+.PHONY: env-up env-down env-cleanup env-port-forwarder env-port-close migrate-create migrate-up migrate-down migrate-action migrate-force-up todoapp-run
 
 env-up:
 	@docker compose up -d todoapp-postgres
 
 env-down:
-	@docker compose down todoapp-postgres
+	@docker compose down todoapp-postgres port-forwarder
 
 env-cleanup:
 	@read -p "Are you sure you want to remove the database volume? (y/n): " confirm; \
-	if [ "$$confirm" = "y" ]; then \
-		docker compose down -v todoapp-postgres; \
-		rm -rf out/pgdata; \
+	if [ "$$confirm" = "y" ] || [ "$$confirm" = "Y" ]; then \
+		docker compose down -v; \
+		docker run --rm -v $(PROJECT_ROOT):/app alpine rm -rf /app/.out/pgdata; \
 		echo "Database volume removed."; \
 	else \
 		echo "Operation canceled."; \
 	fi
 
 env-port-forwarder:
-	@docker compose up -d port-forwarder
+	@docker rm -f todoapp-postgres-port-forwarder 2>/dev/null || true
+	@docker compose up -d --force-recreate port-forwarder
+
 
 env-port-close:
 	@docker compose down port-forwarder
-
 
 migrate-create:
 	@if [ -z "$(seq)" ]; then \
@@ -42,13 +47,17 @@ migrate-up:
 
 migrate-down:
 	@make migrate-action action=down
-	
 
 migrate-action:
 	@if [ -z "$(action)" ]; then \
 		echo "Error: Please provide a migration action using 'make migrate-action action=<up|down>'"; \
 		exit 1; \
 	fi; \
+	echo "Waiting for PostgreSQL to be ready..."; \
+	until docker compose exec todoapp-postgres pg_isready -U $(POSTGRES_USER) -d $(POSTGRES_DB) > /dev/null 2>&1; do \
+		sleep 1; \
+	done; \
+	echo "PostgreSQL is ready! Running migration..."; \
 	docker compose run --rm todoapp-postgres-migrate \
 		-path /migrations \
 		-database "postgres://$(POSTGRES_USER):$(POSTGRES_PASSWORD)@todoapp-postgres:5432/$(POSTGRES_DB)?sslmode=disable" \
@@ -60,9 +69,8 @@ migrate-force-up:
 		-database "postgres://$(POSTGRES_USER):$(POSTGRES_PASSWORD)@todoapp-postgres:5432/$(POSTGRES_DB)?sslmode=disable" \
 		force 1
 
-
 todoapp-run:
-	@export LOGGER_FOLDER=${PROJECT_ROOT}/out/logs; \
-	export POSTGRES_HOST=localhost && \
+	@export LOGGER_FOLDER=${PROJECT_ROOT}/.out/logs; \
+	export POSTGRES_HOST=localhost; \
 	go mod tidy; \
-	go run cmd/todoapp/main.go
+	go run ./cmd/todoapp

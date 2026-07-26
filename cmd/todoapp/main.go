@@ -33,11 +33,11 @@ func main() {
 	defer logger.Close()
 
 	logger.Debug("initializing postgres connection pool")
-	pool, err, conString := core_postgres_pool.NewConnectionPool(
+	pool, err := core_postgres_pool.NewConnectionPool(
 		ctx,
 		core_postgres_pool.NewConfigMust(),
 	)
-	fmt.Println(conString)
+
 	if err != nil {
 		logger.Fatal("failed to init postgres connection pool", zap.Error(err))
 	}

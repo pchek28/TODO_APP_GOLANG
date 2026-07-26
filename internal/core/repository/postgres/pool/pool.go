@@ -26,7 +26,7 @@ type ConnectionPool struct {
 func NewConnectionPool(
 	ctx context.Context,
 	config Config,
-) (*ConnectionPool, error, string) {
+) (*ConnectionPool, error) {
 	connectionString := fmt.Sprintf(
 		"postgres://%s:%s@%s:%s/%s?sslmode=disable",
 		config.User,
@@ -38,22 +38,22 @@ func NewConnectionPool(
 
 	pgxconfig, err := pgxpool.ParseConfig(connectionString)
 	if err != nil {
-		return nil, fmt.Errorf("parse pgxconfig: %w", err), connectionString
+		return nil, fmt.Errorf("parse pgxconfig: %w", err)
 	}
 
 	pool, err := pgxpool.NewWithConfig(ctx, pgxconfig)
 	if err != nil {
-		return nil, fmt.Errorf("create pgxpool: %w", err), connectionString
+		return nil, fmt.Errorf("create pgxpool: %w", err)
 	}
 
 	if err = pool.Ping(ctx); err != nil {
-		return nil, fmt.Errorf("pgxpool ping: %w", err), connectionString
+		return nil, fmt.Errorf("pgxpool ping: %w", err)
 	}
 
 	return &ConnectionPool{
 		Pool:      pool,
 		opTimeOut: config.Timeout,
-	}, nil, connectionString
+	}, nil
 }
 
 func (p *ConnectionPool) OpTimeOut() time.Duration {

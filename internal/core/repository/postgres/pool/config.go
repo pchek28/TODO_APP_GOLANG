@@ -9,7 +9,7 @@ import (
 
 type Config struct {
 	Host     string        `envconfig:"HOST" required:"TRUE"`
-	Port     string        `envconfig:"PORT" default:"5432"`
+	Port     string        `envconfig:"PORT" default:"5433"`
 	User     string        `envconfig:"USER" required:"TRUE"`
 	Password string        `envconfig:"PASSWORD" required:"TRUE"`
 	Database string        `envconfig:"DB" required:"TRUE"`

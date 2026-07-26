@@ -37,6 +37,10 @@ func (h *HTTPResponseHandler) JSONResponse(
 	}
 }
 
+func (h *HTTPResponseHandler) NoContentResponse() {
+	h.rw.WriteHeader(http.StatusNoContent)
+}
+
 func (h *HTTPResponseHandler) ErrorResponse(err error, msg string) {
 	var (
 		statusCode int
@@ -85,7 +89,7 @@ func (h *HTTPResponseHandler) errorResponse(
 
 	response := map[string]string{
 		"message": msg,
-		"error":   msg,
+		"error":   err.Error(),
 	}
 
 	h.JSONResponse(
