@@ -24,8 +24,7 @@ env-cleanup:
 	fi
 
 env-port-forwarder:
-	@docker rm -f todoapp-postgres-port-forwarder 2>/dev/null || true
-	@docker compose up -d --force-recreate port-forwarder
+	@docker compose up -d port-forwarder
 
 
 env-port-close:
@@ -73,4 +72,4 @@ todoapp-run:
 	@export LOGGER_FOLDER=${PROJECT_ROOT}/.out/logs; \
 	export POSTGRES_HOST=localhost; \
 	go mod tidy; \
-	go run ./cmd/todoapp
+	go run ${PROJECT_ROOT}/cmd/todoapp/main.go
