@@ -15,14 +15,14 @@ func (s *UsersService) GetUsers(
 ) ([]domain.User, error) {
 	if limit != nil && *limit < 0 {
 		return nil, fmt.Errorf(
-			"lmit must be non-negative: %w",
+			"limit must be non-negative: %w",
 			core_errors.ErrInvalidArgument,
 		)
 	}
 
 	if offset != nil && *offset < 0 {
 		return nil, fmt.Errorf(
-			"lmit must be non-negative: %w",
+			"offset must be non-negative: %w",
 			core_errors.ErrInvalidArgument,
 		)
 	}

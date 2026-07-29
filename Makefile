@@ -68,6 +68,15 @@ migrate-force-up:
 		-database "postgres://$(POSTGRES_USER):$(POSTGRES_PASSWORD)@todoapp-postgres:5432/$(POSTGRES_DB)?sslmode=disable" \
 		force 1
 
+logs-cleanup:
+	@read -p "Are you sure you want to remove the log files? (y/n): " confirm; \
+	if [ "$$confirm" = "y" ] || [ "$$confirm" = "Y" ]; then \
+		rm -rf ${PROJECT_ROOT}/.out/logs; \
+		echo "Log files removed."; \
+	else \
+		echo "Operation canceled."; \
+	fi
+
 todoapp-run:
 	@export LOGGER_FOLDER=${PROJECT_ROOT}/.out/logs; \
 	export POSTGRES_HOST=localhost; \

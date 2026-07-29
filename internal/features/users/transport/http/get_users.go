@@ -7,6 +7,7 @@ import (
 	core_logger "github.com/pchek28/TODO_APP-GOALNG-/internal/core/logger"
 	core_http_request "github.com/pchek28/TODO_APP-GOALNG-/internal/core/transport/http/request"
 	core_http_response "github.com/pchek28/TODO_APP-GOALNG-/internal/core/transport/http/response"
+	feature_constants "github.com/pchek28/TODO_APP-GOALNG-/internal/features/constants"
 )
 
 type GetUsersResponse []UserDTOResponse
@@ -35,17 +36,12 @@ func (h *UsersHTTPHandler) GetUsers(rw http.ResponseWriter, r *http.Request) {
 }
 
 func getLimitOffsetQueryParams(r *http.Request) (*int, *int, error) {
-	const (
-		limitQueryParamKey  = "limit"
-		offsetQueryParamKey = "offset"
-	)
-
-	limit, err := core_http_request.GetIntQueryParam(r, "limitQueryParamKey")
+	limit, err := core_http_request.GetIntQueryParam(r, feature_constants.LimitQueryParamKey)
 	if err != nil {
 		return nil, nil, fmt.Errorf("get 'limit' query param: %w", err)
 	}
 
-	offset, err := core_http_request.GetIntQueryParam(r, "offsetQueryParamKey")
+	offset, err := core_http_request.GetIntQueryParam(r, feature_constants.OffsetQueryParamKey)
 	if err != nil {
 		return nil, nil, fmt.Errorf("get 'offset' query param: %w", err)
 	}
