@@ -41,7 +41,7 @@ type UsersService interface {
 	) (domain.User, error)
 }
 
-func NewUsersHttpHandler(
+func NewUsersHTTPHandler(
 	usersService UsersService,
 ) *UsersHTTPHandler {
 	return &UsersHTTPHandler{
