@@ -11,7 +11,7 @@ env-up:
 	@docker compose up -d todoapp-postgres
 
 env-down:
-	@docker compose down todoapp-postgres port-forwarder
+	@docker compose down --remove-orphans todoapp-postgres port-forwarder
 
 env-cleanup:
 	@read -p "Are you sure you want to remove the database volume? (y/n): " confirm; \
@@ -87,7 +87,7 @@ todoapp-deploy:
 	@docker compose up -d --build todoapp
 
 todoapp-undeploy:
-	@docker compose down todoapp
+	@docker compose down --remove-orphans todoapp
 
 
 ps:
