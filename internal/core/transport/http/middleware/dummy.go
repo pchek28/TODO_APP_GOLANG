@@ -4,7 +4,7 @@ import (
 	"fmt"
 	"net/http"
 
-	core_logger "github.com/pchek28/TODO_APP-GOALNG-/internal/core/logger"
+	core_logger "github.com/pchek28/TODO_APP_GOLANG/internal/core/logger"
 )
 
 func Dummy(s string) Middleware {

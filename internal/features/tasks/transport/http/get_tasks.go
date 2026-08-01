@@ -4,14 +4,26 @@ import (
 	"fmt"
 	"net/http"
 
-	core_logger "github.com/pchek28/TODO_APP-GOALNG-/internal/core/logger"
-	core_http_request "github.com/pchek28/TODO_APP-GOALNG-/internal/core/transport/http/request"
-	core_http_response "github.com/pchek28/TODO_APP-GOALNG-/internal/core/transport/http/response"
-	feature_constants "github.com/pchek28/TODO_APP-GOALNG-/internal/features/constants"
+	core_logger "github.com/pchek28/TODO_APP_GOLANG/internal/core/logger"
+	core_http_request "github.com/pchek28/TODO_APP_GOLANG/internal/core/transport/http/request"
+	core_http_response "github.com/pchek28/TODO_APP_GOLANG/internal/core/transport/http/response"
+	feature_constants "github.com/pchek28/TODO_APP_GOLANG/internal/features/constants"
 )
 
 type GetTasksResponse []TaskDTOResponse
 
+// GetTasks godoc
+// @Summary Get tasks
+// @Description Get tasks from system
+// @Tags tasks
+// @Produce json
+// @Param userID query int false "User's ID"
+// @Param limit query int false "Limit tasks"
+// @Param offset query int false "Offset tasks"
+// @Success 200 {object} GetTasksResponse  "Successfully get tasks"
+// @Failure 400 {object} core_http_response.ErrorResponse "BadRequest"
+// @Failure 500 {object} core_http_response.ErrorResponse "Internal server error"
+// @Router /tasks [get]
 func (h *TasksHTTPHandler) GetTasks(rw http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
 	log := core_logger.FromContext(ctx)

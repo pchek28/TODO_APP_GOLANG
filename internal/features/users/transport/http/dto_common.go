@@ -1,12 +1,12 @@
 package users_transport_http
 
-import "github.com/pchek28/TODO_APP-GOALNG-/internal/core/domain"
+import "github.com/pchek28/TODO_APP_GOLANG/internal/core/domain"
 
 type UserDTOResponse struct {
-	ID          int     `json:"id"`
-	Version     int     `json:"version"`
-	Fullname    string  `json:"full_name"`
-	Phonenumber *string `json:"phone_number"`
+	ID          int     `json:"id" example:"1"`
+	Version     int     `json:"version" example:"1"`
+	Fullname    string  `json:"full_name" example:"Ivan Ivanov"`
+	Phonenumber *string `json:"phone_number" example:"+79998887766"`
 }
 
 func userDTOFromDomain(user domain.User) UserDTOResponse {

@@ -4,7 +4,7 @@ import (
 	"context"
 	"fmt"
 
-	core_errors "github.com/pchek28/TODO_APP-GOALNG-/internal/core/errors"
+	core_errors "github.com/pchek28/TODO_APP_GOLANG/internal/core/errors"
 )
 
 func (r *TasksRepository) DeleteTask(

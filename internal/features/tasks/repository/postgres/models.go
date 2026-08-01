@@ -3,7 +3,7 @@ package tasks_postgres_repository
 import (
 	"time"
 
-	"github.com/pchek28/TODO_APP-GOALNG-/internal/core/domain"
+	"github.com/pchek28/TODO_APP_GOLANG/internal/core/domain"
 )
 
 type TaskModel struct {

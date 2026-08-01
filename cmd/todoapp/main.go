@@ -8,23 +8,30 @@ import (
 	"syscall"
 	"time"
 
-	core_config "github.com/pchek28/TODO_APP-GOALNG-/internal/core/config"
-	core_logger "github.com/pchek28/TODO_APP-GOALNG-/internal/core/logger"
-	core_pgx_pool "github.com/pchek28/TODO_APP-GOALNG-/internal/core/repository/postgres/pool/pgx"
-	core_http_middleware "github.com/pchek28/TODO_APP-GOALNG-/internal/core/transport/http/middleware"
-	core_http_server "github.com/pchek28/TODO_APP-GOALNG-/internal/core/transport/http/server"
-	statistics_postgres_repository "github.com/pchek28/TODO_APP-GOALNG-/internal/features/statistics/repository/postgres"
-	statistics_service "github.com/pchek28/TODO_APP-GOALNG-/internal/features/statistics/service"
-	statistics_transport_http "github.com/pchek28/TODO_APP-GOALNG-/internal/features/statistics/transport/http"
-	tasks_postgres_repository "github.com/pchek28/TODO_APP-GOALNG-/internal/features/tasks/repository/postgres"
-	tasks_service "github.com/pchek28/TODO_APP-GOALNG-/internal/features/tasks/service"
-	tasks_transport_http "github.com/pchek28/TODO_APP-GOALNG-/internal/features/tasks/transport/http"
-	users_postgres_repository "github.com/pchek28/TODO_APP-GOALNG-/internal/features/users/repository/postgres"
-	users_service "github.com/pchek28/TODO_APP-GOALNG-/internal/features/users/service"
-	users_transport_http "github.com/pchek28/TODO_APP-GOALNG-/internal/features/users/transport/http"
+	core_config "github.com/pchek28/TODO_APP_GOLANG/internal/core/config"
+	core_logger "github.com/pchek28/TODO_APP_GOLANG/internal/core/logger"
+	core_pgx_pool "github.com/pchek28/TODO_APP_GOLANG/internal/core/repository/postgres/pool/pgx"
+	core_http_middleware "github.com/pchek28/TODO_APP_GOLANG/internal/core/transport/http/middleware"
+	core_http_server "github.com/pchek28/TODO_APP_GOLANG/internal/core/transport/http/server"
+	statistics_postgres_repository "github.com/pchek28/TODO_APP_GOLANG/internal/features/statistics/repository/postgres"
+	statistics_service "github.com/pchek28/TODO_APP_GOLANG/internal/features/statistics/service"
+	statistics_transport_http "github.com/pchek28/TODO_APP_GOLANG/internal/features/statistics/transport/http"
+	tasks_postgres_repository "github.com/pchek28/TODO_APP_GOLANG/internal/features/tasks/repository/postgres"
+	tasks_service "github.com/pchek28/TODO_APP_GOLANG/internal/features/tasks/service"
+	tasks_transport_http "github.com/pchek28/TODO_APP_GOLANG/internal/features/tasks/transport/http"
+	users_postgres_repository "github.com/pchek28/TODO_APP_GOLANG/internal/features/users/repository/postgres"
+	users_service "github.com/pchek28/TODO_APP_GOLANG/internal/features/users/service"
+	users_transport_http "github.com/pchek28/TODO_APP_GOLANG/internal/features/users/transport/http"
 	"go.uber.org/zap"
+
+	_ "github.com/pchek28/TODO_APP_GOLANG/docs"
 )
 
+// @title 		Golang Todo API
+// @version 	1.0
+// @description Todo Application REST_API scheme
+// @host 		127.0.0.1:5050
+// @BasePath 	/api/v1
 func main() {
 	cfg := core_config.NewConfigMust()
 	time.Local = cfg.TimeZone
@@ -76,6 +83,7 @@ func main() {
 	httpServer := core_http_server.NewHTTPServer(
 		core_http_server.NewConfigMust(),
 		logger,
+		core_http_middleware.CORS(),
 		core_http_middleware.RequestID(),
 		core_http_middleware.Logger(logger),
 		core_http_middleware.Trace(),
@@ -94,6 +102,8 @@ func main() {
 		apiVersionRouterV1,
 	// apiVersionRouterV2,
 	)
+
+	httpServer.RegisterSwagger()
 
 	if err := httpServer.Run(ctx); err != nil {
 		logger.Error("HTTP server run error", zap.Error(err))
