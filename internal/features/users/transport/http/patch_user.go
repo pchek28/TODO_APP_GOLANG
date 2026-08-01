@@ -5,16 +5,16 @@ import (
 	"net/http"
 	"strings"
 
-	"github.com/pchek28/TODO_APP-GOALNG-/internal/core/domain"
-	core_logger "github.com/pchek28/TODO_APP-GOALNG-/internal/core/logger"
-	core_http_request "github.com/pchek28/TODO_APP-GOALNG-/internal/core/transport/http/request"
-	core_http_response "github.com/pchek28/TODO_APP-GOALNG-/internal/core/transport/http/response"
-	core_http_types "github.com/pchek28/TODO_APP-GOALNG-/internal/core/transport/http/types"
+	"github.com/pchek28/TODO_APP_GOLANG/internal/core/domain"
+	core_logger "github.com/pchek28/TODO_APP_GOLANG/internal/core/logger"
+	core_http_request "github.com/pchek28/TODO_APP_GOLANG/internal/core/transport/http/request"
+	core_http_response "github.com/pchek28/TODO_APP_GOLANG/internal/core/transport/http/response"
+	core_http_types "github.com/pchek28/TODO_APP_GOLANG/internal/core/transport/http/types"
 )
 
 type PatchUserRequest struct {
-	FullName    core_http_types.Nullable[string] `json:"full_name"`
-	PhoneNumber core_http_types.Nullable[string] `json:"phone_number"`
+	FullName    core_http_types.Nullable[string] `json:"full_name" swaggertype:"string" example:"Ivan Ivanov"`
+	PhoneNumber core_http_types.Nullable[string] `json:"phone_number" swaggertype:"string" example:"+79998887766"`
 }
 
 func (r *PatchUserRequest) Validate() error {
@@ -47,6 +47,25 @@ func (r *PatchUserRequest) Validate() error {
 
 type PatchUserResponse UserDTOResponse
 
+// PatchUsers godoc
+// @Summary Patch users
+// @Description Patch user from system
+// @Description ### Logic of updating fields (Three-state logic):
+// @Description 1. **The field was not passed**: `phone_number` ignored
+// @Description 2. **The value is passed**: `"phone_number": "+71112223344"` - change phone_number
+// @Description 3. **Null passed** `"phone_number": null` - set to Null
+// @Description Ban: `full_name` can't be Null
+// @Tags users
+// @Accept json
+// @Produce json
+// @Param id path int true "User's ID"
+// @Param request body PatchUserRequest true "PatchUser body request"
+// @Success 200 {object} PatchUserResponse  "Successfully patch user"
+// @Failure 400 {object} core_http_response.ErrorResponse "BadRequest"
+// @Failure 404 {object} core_http_response.ErrorResponse "User not found"
+// @Failure 409 {object} core_http_response.ErrorResponse "Conflict"
+// @Failure 500 {object} core_http_response.ErrorResponse "Internal server error"
+// @Router /users/{id} [patch]
 func (h *UsersHTTPHandler) PatchUser(rw http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
 	log := core_logger.FromContext(ctx)

@@ -5,20 +5,32 @@ import (
 	"net/http"
 	"time"
 
-	"github.com/pchek28/TODO_APP-GOALNG-/internal/core/domain"
-	core_logger "github.com/pchek28/TODO_APP-GOALNG-/internal/core/logger"
-	core_http_request "github.com/pchek28/TODO_APP-GOALNG-/internal/core/transport/http/request"
-	core_http_response "github.com/pchek28/TODO_APP-GOALNG-/internal/core/transport/http/response"
-	feature_constants "github.com/pchek28/TODO_APP-GOALNG-/internal/features/constants"
+	"github.com/pchek28/TODO_APP_GOLANG/internal/core/domain"
+	core_logger "github.com/pchek28/TODO_APP_GOLANG/internal/core/logger"
+	core_http_request "github.com/pchek28/TODO_APP_GOLANG/internal/core/transport/http/request"
+	core_http_response "github.com/pchek28/TODO_APP_GOLANG/internal/core/transport/http/response"
+	feature_constants "github.com/pchek28/TODO_APP_GOLANG/internal/features/constants"
 )
 
 type GetStatisticsResponse struct {
-	TasksCreated               int      `json:"tasks_created"`
-	TasksCompleted             int      `json:"tasks_completed"`
-	TasksCompletedRate         *float64 `json:"tasks_completed_rate"`
-	TasksAverageCompletionTime *string  `json:"tasks_average_completion_time"`
+	TasksCreated               int      `json:"tasks_created" example:"10"`
+	TasksCompleted             int      `json:"tasks_completed" example:"5"`
+	TasksCompletedRate         *float64 `json:"tasks_completed_rate" example:"0.5"`
+	TasksAverageCompletionTime *string  `json:"tasks_average_completion_time" example:"24h0m0s"`
 }
 
+// GetStatistics godoc
+// @Summary Get statistics
+// @Description Get statistics from system
+// @Tags statistics
+// @Produce json
+// @Param userID query int false "User's ID"
+// @Param from query string false "From time in RFC3339 format"
+// @Param to query string false "To time in RFC3339 format"
+// @Success 200 {object} GetStatisticsResponse  "Successfully get statistics"
+// @Failure 400 {object} core_http_response.ErrorResponse "BadRequest"
+// @Failure 500 {object} core_http_response.ErrorResponse "Internal server error"
+// @Router /statistics [get]
 func (h *StatisticsHTTPHandler) GetStatistics(rw http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
 	log := core_logger.FromContext(ctx)

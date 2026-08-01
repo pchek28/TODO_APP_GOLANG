@@ -5,7 +5,7 @@ import (
 	"net/http"
 	"strconv"
 
-	core_errors "github.com/pchek28/TODO_APP-GOALNG-/internal/core/errors"
+	core_errors "github.com/pchek28/TODO_APP_GOLANG/internal/core/errors"
 )
 
 func GetIntPathValue(r *http.Request, key string) (int, error) {

@@ -4,14 +4,25 @@ import (
 	"fmt"
 	"net/http"
 
-	core_logger "github.com/pchek28/TODO_APP-GOALNG-/internal/core/logger"
-	core_http_request "github.com/pchek28/TODO_APP-GOALNG-/internal/core/transport/http/request"
-	core_http_response "github.com/pchek28/TODO_APP-GOALNG-/internal/core/transport/http/response"
-	feature_constants "github.com/pchek28/TODO_APP-GOALNG-/internal/features/constants"
+	core_logger "github.com/pchek28/TODO_APP_GOLANG/internal/core/logger"
+	core_http_request "github.com/pchek28/TODO_APP_GOLANG/internal/core/transport/http/request"
+	core_http_response "github.com/pchek28/TODO_APP_GOLANG/internal/core/transport/http/response"
+	feature_constants "github.com/pchek28/TODO_APP_GOLANG/internal/features/constants"
 )
 
 type GetUsersResponse []UserDTOResponse
 
+// GetUsers godoc
+// @Summary Get users
+// @Description Get users from system
+// @Tags users
+// @Produce json
+// @Param limit query int false "Limit users"
+// @Param offset query int false "Offset users"
+// @Success 200 {object} GetUsersResponse  "Successfully get users"
+// @Failure 400 {object} core_http_response.ErrorResponse "BadRequest"
+// @Failure 500 {object} core_http_response.ErrorResponse "Internal server error"
+// @Router /users [get]
 func (h *UsersHTTPHandler) GetUsers(rw http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
 	log := core_logger.FromContext(ctx)

@@ -6,7 +6,7 @@ import (
 	"net/http"
 
 	"github.com/go-playground/validator/v10"
-	core_errors "github.com/pchek28/TODO_APP-GOALNG-/internal/core/errors"
+	core_errors "github.com/pchek28/TODO_APP_GOLANG/internal/core/errors"
 )
 
 var requestValidator = validator.New()

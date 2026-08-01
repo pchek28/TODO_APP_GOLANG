@@ -6,7 +6,7 @@ import (
 
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgconn"
-	core_postgres_pool "github.com/pchek28/TODO_APP-GOALNG-/internal/core/repository/postgres/pool"
+	core_postgres_pool "github.com/pchek28/TODO_APP_GOLANG/internal/core/repository/postgres/pool"
 )
 
 type pgxRows struct {

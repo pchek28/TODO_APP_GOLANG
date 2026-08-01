@@ -5,8 +5,8 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/pchek28/TODO_APP-GOALNG-/internal/core/domain"
-	core_errors "github.com/pchek28/TODO_APP-GOALNG-/internal/core/errors"
+	"github.com/pchek28/TODO_APP_GOLANG/internal/core/domain"
+	core_errors "github.com/pchek28/TODO_APP_GOLANG/internal/core/errors"
 )
 
 func (s *StatisticsService) GetStatistics(

@@ -3,7 +3,7 @@ package core_http_types
 import (
 	"encoding/json"
 
-	"github.com/pchek28/TODO_APP-GOALNG-/internal/core/domain"
+	"github.com/pchek28/TODO_APP_GOLANG/internal/core/domain"
 )
 
 type Nullable[T any] struct {

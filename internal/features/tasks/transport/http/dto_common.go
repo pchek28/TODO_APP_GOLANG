@@ -3,18 +3,18 @@ package tasks_transport_http
 import (
 	"time"
 
-	"github.com/pchek28/TODO_APP-GOALNG-/internal/core/domain"
+	"github.com/pchek28/TODO_APP_GOLANG/internal/core/domain"
 )
 
 type TaskDTOResponse struct {
-	ID           int        `json:"id"`
-	Version      int        `json:"version"`
-	Title        string     `json:"title"`
-	Description  *string    `json:"description"`
+	ID           int        `json:"id" example:"1"`
+	Version      int        `json:"version" example:"1"`
+	Title        string     `json:"title" example:"Task Title"`
+	Description  *string    `json:"description" example:"Task Description"`
 	Completed    bool       `json:"completed"`
-	CreatedAt    time.Time  `json:"created_at"`
-	CompletedAt  *time.Time `json:"completed_at"`
-	AuthorUserID int        `json:"author_user_id"`
+	CreatedAt    time.Time  `json:"created_at" example:"2023-01-01T00:00:00Z"`
+	CompletedAt  *time.Time `json:"completed_at" example:"2023-01-01T00:00:00Z"`
+	AuthorUserID int        `json:"author_user_id" example:"1"`
 }
 
 func taskDTOFromDomain(task domain.Task) TaskDTOResponse {

@@ -1,6 +1,6 @@
 package users_postgres_repository
 
-import "github.com/pchek28/TODO_APP-GOALNG-/internal/core/domain"
+import "github.com/pchek28/TODO_APP_GOLANG/internal/core/domain"
 
 type UserModel struct {
 	ID          int

@@ -1,6 +1,6 @@
 package users_postgres_repository
 
-import core_postgres_pool "github.com/pchek28/TODO_APP-GOALNG-/internal/core/repository/postgres/pool"
+import core_postgres_pool "github.com/pchek28/TODO_APP_GOLANG/internal/core/repository/postgres/pool"
 
 type UsersRepository struct {
 	pool core_postgres_pool.Pool

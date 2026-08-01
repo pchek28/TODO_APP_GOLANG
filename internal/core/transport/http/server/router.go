@@ -4,7 +4,7 @@ import (
 	"fmt"
 	"net/http"
 
-	core_http_middleware "github.com/pchek28/TODO_APP-GOALNG-/internal/core/transport/http/middleware"
+	core_http_middleware "github.com/pchek28/TODO_APP_GOLANG/internal/core/transport/http/middleware"
 )
 
 type ApiVersion string

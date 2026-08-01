@@ -89,6 +89,13 @@ todoapp-deploy:
 todoapp-undeploy:
 	@docker compose down --remove-orphans todoapp
 
+swagger-gen:
+	@docker compose run --rm swagger \
+		init \
+		-g cmd/todoapp/main.go \
+		-o docs \
+		--parseInternal \
+		--parseDependency
 
 ps:
 	@docker compose ps

@@ -4,8 +4,8 @@ import (
 	"context"
 	"net/http"
 
-	"github.com/pchek28/TODO_APP-GOALNG-/internal/core/domain"
-	core_http_server "github.com/pchek28/TODO_APP-GOALNG-/internal/core/transport/http/server"
+	"github.com/pchek28/TODO_APP_GOLANG/internal/core/domain"
+	core_http_server "github.com/pchek28/TODO_APP_GOLANG/internal/core/transport/http/server"
 )
 
 type UsersHTTPHandler struct {

@@ -6,8 +6,8 @@ import (
 	"fmt"
 	"net/http"
 
-	core_errors "github.com/pchek28/TODO_APP-GOALNG-/internal/core/errors"
-	core_logger "github.com/pchek28/TODO_APP-GOALNG-/internal/core/logger"
+	core_errors "github.com/pchek28/TODO_APP_GOLANG/internal/core/errors"
+	core_logger "github.com/pchek28/TODO_APP_GOLANG/internal/core/logger"
 	"go.uber.org/zap"
 )
 
