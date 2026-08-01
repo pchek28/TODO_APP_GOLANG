@@ -14,7 +14,7 @@ type GetUsersResponse []UserDTOResponse
 
 // GetUsers godoc
 // @Summary Get users
-// @Description Get users from system
+// @Description Get users from system with optional filters
 // @Tags users
 // @Produce json
 // @Param limit query int false "Limit users"

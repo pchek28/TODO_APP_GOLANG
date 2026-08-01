@@ -17,7 +17,7 @@ const docTemplate = `{
     "paths": {
         "/statistics": {
             "get": {
-                "description": "Get statistics from system",
+                "description": "Get statistics from system with optional filters",
                 "produces": [
                     "application/json"
                 ],
@@ -34,13 +34,13 @@ const docTemplate = `{
                     },
                     {
                         "type": "string",
-                        "description": "From time in RFC3339 format",
+                        "description": "From time in ",
                         "name": "from",
                         "in": "query"
                     },
                     {
                         "type": "string",
-                        "description": "To time in RFC3339 format",
+                        "description": "To time in ",
                         "name": "to",
                         "in": "query"
                     }
@@ -69,7 +69,7 @@ const docTemplate = `{
         },
         "/tasks": {
             "get": {
-                "description": "Get tasks from system",
+                "description": "Get tasks from system with optional filters",
                 "produces": [
                     "application/json"
                 ],
@@ -249,7 +249,7 @@ const docTemplate = `{
                 }
             },
             "patch": {
-                "description": "Patch task from system\n### Logic of updating fields (Three-state logic):\n1. **The field was not passed**: ` + "`" + `description` + "`" + ` ignored\n2. **The value is passed**: ` + "`" + `\"description\": \"+71112223344\"` + "`" + ` - change description\n3. **Null passed** ` + "`" + `\"description\": null` + "`" + ` - set to Null\nBan: ` + "`" + `title` + "`" + ` can't be Null",
+                "description": "Patch task from system\n### Logic of updating fields (Three-state logic):\n1. **The field was not passed**: ` + "`" + `description` + "`" + ` ignored\n2. **The value is passed**: ` + "`" + `\"description\": \"new description\"` + "`" + ` - change description\n3. **Null passed** ` + "`" + `\"description\": null` + "`" + ` - set to Null\nBan: ` + "`" + `title` + "`" + ` can't be Null",
                 "consumes": [
                     "application/json"
                 ],
@@ -314,7 +314,7 @@ const docTemplate = `{
         },
         "/users": {
             "get": {
-                "description": "Get users from system",
+                "description": "Get users from system with optional filters",
                 "produces": [
                     "application/json"
                 ],
@@ -623,8 +623,7 @@ const docTemplate = `{
                     "example": 1
                 },
                 "completed": {
-                    "type": "boolean",
-                    "example": true
+                    "type": "boolean"
                 },
                 "completed_at": {
                     "type": "string",
@@ -656,8 +655,7 @@ const docTemplate = `{
             "type": "object",
             "properties": {
                 "completed": {
-                    "type": "boolean",
-                    "example": true
+                    "type": "boolean"
                 },
                 "description": {
                     "type": "string",
@@ -677,8 +675,7 @@ const docTemplate = `{
                     "example": 1
                 },
                 "completed": {
-                    "type": "boolean",
-                    "example": true
+                    "type": "boolean"
                 },
                 "completed_at": {
                     "type": "string",
@@ -714,8 +711,7 @@ const docTemplate = `{
                     "example": 1
                 },
                 "completed": {
-                    "type": "boolean",
-                    "example": true
+                    "type": "boolean"
                 },
                 "completed_at": {
                     "type": "string",

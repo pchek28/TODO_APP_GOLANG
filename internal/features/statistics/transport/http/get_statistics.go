@@ -21,12 +21,12 @@ type GetStatisticsResponse struct {
 
 // GetStatistics godoc
 // @Summary Get statistics
-// @Description Get statistics from system
+// @Description Get statistics from system with optional filters
 // @Tags statistics
 // @Produce json
 // @Param userID query int false "User's ID"
-// @Param from query string false "From time in RFC3339 format"
-// @Param to query string false "To time in RFC3339 format"
+// @Param from query string false "From time in "2006-01-02" format"
+// @Param to query string false "To time in "2006-01-02" format"
 // @Success 200 {object} GetStatisticsResponse  "Successfully get statistics"
 // @Failure 400 {object} core_http_response.ErrorResponse "BadRequest"
 // @Failure 500 {object} core_http_response.ErrorResponse "Internal server error"

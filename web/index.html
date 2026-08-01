@@ -1,0 +1,1158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Registry — Users &amp; Tasks</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap');
+
+  :root{
+    --paper:#EDE7DA;
+    --card:#FAF6EC;
+    --ink:#21283B;
+    --muted:#7A7362;
+    --rust:#A23E28;
+    --pine:#3F6652;
+    --gold:#B4842A;
+    --line:#C7BEA6;
+    --line-soft:#DAD3BE;
+    --font-display:'Fraunces', Georgia, serif;
+    --font-body:'IBM Plex Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+    --font-mono:'IBM Plex Mono', 'Courier New', monospace;
+  }
+
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:var(--paper);
+    background-image:
+      radial-gradient(circle at 1px 1px, rgba(33,40,59,0.05) 1px, transparent 0);
+    background-size:22px 22px;
+    color:var(--ink);
+    font-family:var(--font-body);
+    -webkit-font-smoothing:antialiased;
+    min-height:100vh;
+  }
+
+  a{color:inherit;}
+  button{font-family:var(--font-body);cursor:pointer;}
+  input,select,textarea{font-family:var(--font-body);}
+
+  ::selection{background:var(--gold);color:var(--card);}
+
+  /* focus visibility */
+  button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible{
+    outline:2px solid var(--ink);
+    outline-offset:2px;
+  }
+
+  .app{
+    max-width:1180px;
+    margin:0 auto;
+    padding:28px 24px 80px;
+  }
+
+  /* ---------- Masthead ---------- */
+  .masthead{
+    display:flex;
+    justify-content:space-between;
+    align-items:flex-end;
+    flex-wrap:wrap;
+    gap:16px;
+    border-bottom:3px double var(--ink);
+    padding-bottom:16px;
+    margin-bottom:20px;
+  }
+  .wordmark-registry{
+    font-family:var(--font-display);
+    font-weight:700;
+    font-size:clamp(32px,5vw,46px);
+    letter-spacing:0.02em;
+    display:block;
+    line-height:1;
+  }
+  .wordmark-sub{
+    font-family:var(--font-mono);
+    font-size:11px;
+    letter-spacing:0.14em;
+    text-transform:uppercase;
+    color:var(--muted);
+  }
+  .connection{
+    display:flex;
+    align-items:center;
+    gap:8px;
+    font-size:12px;
+  }
+  .connection label{
+    font-family:var(--font-mono);
+    color:var(--muted);
+    text-transform:uppercase;
+    letter-spacing:0.08em;
+    font-size:11px;
+  }
+  #baseUrlInput{
+    width:260px;
+    padding:7px 9px;
+    border:1px solid var(--line);
+    background:var(--card);
+    color:var(--ink);
+    font-family:var(--font-mono);
+    font-size:12px;
+    border-radius:2px;
+  }
+  .status-dot{
+    width:9px;height:9px;border-radius:50%;
+    background:var(--muted);
+    display:inline-block;
+    flex-shrink:0;
+    box-shadow:0 0 0 3px rgba(0,0,0,0.03);
+  }
+  .status-dot.ok{background:var(--pine);}
+  .status-dot.bad{background:var(--rust);}
+
+  /* ---------- Buttons ---------- */
+  .btn-primary, .btn-secondary, .btn-ghost{
+    font-family:var(--font-mono);
+    font-size:12px;
+    letter-spacing:0.04em;
+    padding:8px 14px;
+    border-radius:2px;
+    border:1px solid var(--ink);
+    background:var(--ink);
+    color:var(--card);
+    transition:transform .08s ease, background .15s ease;
+  }
+  .btn-primary:hover{background:#323b56;}
+  .btn-secondary{
+    background:transparent;
+    color:var(--ink);
+    border:1px solid var(--ink);
+  }
+  .btn-secondary:hover{background:rgba(33,40,59,0.06);}
+  .btn-ghost{
+    background:transparent;
+    border:1px solid var(--line);
+    color:var(--muted);
+    font-size:11px;
+    padding:6px 10px;
+  }
+  .btn-ghost:hover{border-color:var(--ink);color:var(--ink);}
+  .btn-danger{
+    background:transparent;
+    border:1px solid var(--rust);
+    color:var(--rust);
+    font-family:var(--font-mono);
+    font-size:11px;
+    padding:6px 10px;
+    border-radius:2px;
+  }
+  .btn-danger:hover{background:var(--rust);color:var(--card);}
+  button:active{transform:translateY(1px);}
+  button:disabled{opacity:0.45;cursor:not-allowed;transform:none;}
+
+  /* ---------- Tabs (drawer labels) ---------- */
+  .drawer-tabs{
+    display:flex;
+    gap:4px;
+    margin-bottom:26px;
+  }
+  .tab{
+    background:var(--line-soft);
+    border:1px solid var(--line);
+    border-bottom:none;
+    padding:10px 20px 8px;
+    font-family:var(--font-mono);
+    font-size:12px;
+    letter-spacing:0.08em;
+    text-transform:uppercase;
+    color:var(--muted);
+    border-radius:4px 4px 0 0;
+    position:relative;
+    top:1px;
+  }
+  .tab.active{
+    background:var(--card);
+    color:var(--ink);
+    border-color:var(--ink);
+    font-weight:600;
+  }
+  .tab:hover:not(.active){color:var(--ink);}
+
+  main{
+    border-top:1px solid var(--ink);
+    padding-top:22px;
+  }
+  .panel{display:none;}
+  .panel.active{display:block; animation:fade .25s ease;}
+  @keyframes fade{from{opacity:0;transform:translateY(4px);}to{opacity:1;transform:none;}}
+
+  .panel-toolbar{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    flex-wrap:wrap;
+    gap:12px;
+    margin-bottom:18px;
+  }
+  .panel-toolbar h2{
+    font-family:var(--font-display);
+    font-weight:600;
+    font-size:22px;
+    margin:0;
+  }
+  .toolbar-filters{display:flex;gap:10px;align-items:center;flex-wrap:wrap;}
+  .toolbar-filters select, .toolbar-filters input{
+    padding:7px 9px;
+    border:1px solid var(--line);
+    background:var(--card);
+    font-size:12px;
+    font-family:var(--font-mono);
+    border-radius:2px;
+  }
+
+  /* ---------- Card grid ---------- */
+  .card-grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fill,minmax(280px,1fr));
+    gap:16px;
+  }
+  .rcard{
+    background:var(--card);
+    border:1px solid var(--line);
+    border-radius:3px;
+    padding:16px 16px 14px;
+    position:relative;
+    box-shadow:2px 2px 0 rgba(33,40,59,0.05);
+  }
+  .rcard::before{
+    /* punch holes, catalog-card feel */
+    content:"";
+    position:absolute;
+    left:8px; top:14px; bottom:14px;
+    width:1px;
+    background:repeating-linear-gradient(to bottom, var(--line) 0 4px, transparent 4px 10px);
+  }
+  .rcard-inner{padding-left:12px;}
+  .rcard-id{
+    font-family:var(--font-mono);
+    font-size:10px;
+    color:var(--muted);
+    letter-spacing:0.08em;
+    text-transform:uppercase;
+    display:flex;
+    justify-content:space-between;
+    margin-bottom:6px;
+  }
+  .rcard-title{
+    font-family:var(--font-display);
+    font-weight:600;
+    font-size:18px;
+    margin:0 0 4px;
+    line-height:1.25;
+  }
+  .rcard-meta{
+    font-size:12px;
+    color:var(--muted);
+    margin:0 0 4px;
+    line-height:1.5;
+  }
+  .rcard-meta strong{color:var(--ink);font-weight:500;}
+  .rcard-desc{
+    font-size:13px;
+    color:var(--ink);
+    margin:8px 0;
+    line-height:1.5;
+  }
+  .perforation{
+    border:none;
+    border-top:1px dashed var(--line);
+    margin:10px 0;
+  }
+  .rcard-actions{display:flex;gap:6px;flex-wrap:wrap;align-items:center;}
+
+  .stamp{
+    position:absolute;
+    top:10px; right:-6px;
+    font-family:var(--font-mono);
+    font-size:10px;
+    font-weight:600;
+    letter-spacing:0.08em;
+    padding:3px 9px;
+    border:1.5px solid currentColor;
+    border-radius:2px;
+    transform:rotate(6deg);
+    text-transform:uppercase;
+    background:rgba(255,255,255,0.5);
+  }
+  .stamp.complete{color:var(--pine);}
+  .stamp.open{color:var(--gold);}
+
+  .empty-state{
+    font-family:var(--font-mono);
+    font-size:13px;
+    color:var(--muted);
+    border:1px dashed var(--line);
+    padding:26px;
+    text-align:center;
+    border-radius:3px;
+  }
+
+  .pager{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    justify-content:flex-end;
+    margin-top:18px;
+    font-family:var(--font-mono);
+    font-size:11px;
+    color:var(--muted);
+  }
+  .pager input{
+    width:56px;
+    padding:5px 6px;
+    border:1px solid var(--line);
+    background:var(--card);
+    font-family:var(--font-mono);
+    font-size:11px;
+    border-radius:2px;
+  }
+
+  /* ---------- Statistics ---------- */
+  .stats-controls{
+    display:flex;
+    gap:10px;
+    flex-wrap:wrap;
+    align-items:center;
+    margin-bottom:20px;
+    padding:14px;
+    border:1px solid var(--line);
+    background:var(--card);
+    border-radius:3px;
+  }
+  .stats-controls select, .stats-controls input{
+    padding:7px 9px;
+    border:1px solid var(--line);
+    background:#fff;
+    font-family:var(--font-mono);
+    font-size:12px;
+    border-radius:2px;
+  }
+  .stat-report{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(180px,1fr));
+    gap:14px;
+    margin-bottom:24px;
+  }
+  .stat-tile{
+    background:var(--card);
+    border:1px solid var(--line);
+    border-radius:3px;
+    padding:16px;
+    text-align:left;
+  }
+  .stat-tile .n{
+    font-family:var(--font-display);
+    font-size:32px;
+    font-weight:600;
+    line-height:1;
+    margin-bottom:6px;
+    display:block;
+  }
+  .stat-tile .l{
+    font-family:var(--font-mono);
+    font-size:10px;
+    color:var(--muted);
+    text-transform:uppercase;
+    letter-spacing:0.08em;
+  }
+  table.stats-table{
+    width:100%;
+    border-collapse:collapse;
+    background:var(--card);
+    border:1px solid var(--line);
+    font-size:13px;
+  }
+  table.stats-table th, table.stats-table td{
+    text-align:left;
+    padding:10px 12px;
+    border-bottom:1px solid var(--line-soft);
+  }
+  table.stats-table th{
+    font-family:var(--font-mono);
+    font-size:10px;
+    text-transform:uppercase;
+    letter-spacing:0.07em;
+    color:var(--muted);
+    border-bottom:2px solid var(--ink);
+  }
+  table.stats-table tr:last-child td{border-bottom:none;}
+  table.stats-table td.num{font-family:var(--font-mono);}
+
+  /* ---------- Modal ---------- */
+  .modal-overlay{
+    position:fixed;inset:0;
+    background:rgba(33,40,59,0.45);
+    display:flex;align-items:center;justify-content:center;
+    z-index:50;
+    padding:20px;
+  }
+  .modal-overlay.hidden{display:none;}
+  .modal{
+    background:var(--card);
+    border:1px solid var(--ink);
+    border-radius:4px;
+    width:100%;
+    max-width:420px;
+    padding:20px 22px 22px;
+    box-shadow:6px 6px 0 rgba(33,40,59,0.18);
+  }
+  .modal-head{
+    display:flex;justify-content:space-between;align-items:center;
+    margin-bottom:14px;
+    border-bottom:1px solid var(--line);
+    padding-bottom:10px;
+  }
+  .modal-head h3{
+    font-family:var(--font-display);
+    font-size:19px;
+    margin:0;
+    font-weight:600;
+  }
+  #modalClose{
+    background:none;border:none;font-size:20px;color:var(--muted);line-height:1;
+  }
+  #modalClose:hover{color:var(--ink);}
+  .field{margin-bottom:14px;}
+  .field label{
+    display:block;
+    font-family:var(--font-mono);
+    font-size:11px;
+    text-transform:uppercase;
+    letter-spacing:0.06em;
+    color:var(--muted);
+    margin-bottom:5px;
+  }
+  .field input, .field select, .field textarea{
+    width:100%;
+    padding:9px 10px;
+    border:1px solid var(--line);
+    background:#fff;
+    font-size:13px;
+    border-radius:2px;
+    font-family:var(--font-body);
+  }
+  .field textarea{resize:vertical;min-height:70px;}
+  .field-check{display:flex;align-items:center;gap:8px;}
+  .field-check input{width:auto;}
+  .field-check label{margin:0;text-transform:none;font-family:var(--font-body);font-size:13px;color:var(--ink);}
+  .modal-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:16px;}
+  .field-hint{font-size:11px;color:var(--muted);margin-top:4px;}
+
+  /* ---------- Toast ---------- */
+  .toast{
+    position:fixed;
+    bottom:22px;
+    left:50%;
+    transform:translateX(-50%) translateY(10px);
+    background:var(--ink);
+    color:var(--card);
+    font-family:var(--font-mono);
+    font-size:12px;
+    padding:11px 18px;
+    border-radius:3px;
+    z-index:100;
+    opacity:0;
+    transition:opacity .2s ease, transform .2s ease;
+    max-width:80vw;
+    box-shadow:3px 3px 0 rgba(0,0,0,0.15);
+  }
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+  .toast.error{background:var(--rust);}
+  .toast.success{background:var(--pine);}
+
+  @media (max-width:640px){
+    .masthead{flex-direction:column;align-items:flex-start;}
+    #baseUrlInput{width:100%;flex:1;}
+    .connection{width:100%;}
+    .panel-toolbar{flex-direction:column;align-items:flex-start;}
+  }
+
+  @media (prefers-reduced-motion:reduce){
+    *{animation:none !important; transition:none !important;}
+  }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <header class="masthead">
+    <div>
+      <span class="wordmark-registry">Registry</span>
+      <span class="wordmark-sub">User &amp; task control card catalog</span>
+    </div>
+    <div class="connection">
+      <label for="baseUrlInput">API base</label>
+      <input id="baseUrlInput" type="text" value="http://127.0.0.1:5050/api/v1" spellcheck="false">
+      <button class="btn-secondary" id="connectBtn" type="button">Connect</button>
+      <span class="status-dot" id="connStatus" title="Not connected"></span>
+    </div>
+  </header>
+
+  <nav class="drawer-tabs" role="tablist">
+    <button class="tab active" data-tab="users" role="tab">Users</button>
+    <button class="tab" data-tab="tasks" role="tab">Tasks</button>
+    <button class="tab" data-tab="stats" role="tab">Statistics</button>
+  </nav>
+
+  <main>
+    <!-- USERS -->
+    <section id="panel-users" class="panel active">
+      <div class="panel-toolbar">
+        <h2>User registry</h2>
+        <button class="btn-primary" id="newUserBtn" type="button">+ New card</button>
+      </div>
+      <div id="usersList" class="card-grid"></div>
+      <div class="pager">
+        <span>limit</span>
+        <input type="number" id="usersLimit" value="20" min="1" max="200">
+        <span>offset</span>
+        <input type="number" id="usersOffset" value="0" min="0">
+        <button class="btn-ghost" id="usersPrev" type="button">&larr; Prev</button>
+        <button class="btn-ghost" id="usersNext" type="button">Next &rarr;</button>
+        <button class="btn-ghost" id="usersReload" type="button">Reload</button>
+      </div>
+    </section>
+
+    <!-- TASKS -->
+    <section id="panel-tasks" class="panel">
+      <div class="panel-toolbar">
+        <h2>Task ledger</h2>
+        <div class="toolbar-filters">
+          <select id="taskUserFilter"><option value="">All users</option></select>
+          <button class="btn-primary" id="newTaskBtn" type="button">+ New entry</button>
+        </div>
+      </div>
+      <div id="tasksList" class="card-grid"></div>
+      <div class="pager">
+        <span>limit</span>
+        <input type="number" id="tasksLimit" value="20" min="1" max="200">
+        <span>offset</span>
+        <input type="number" id="tasksOffset" value="0" min="0">
+        <button class="btn-ghost" id="tasksPrev" type="button">&larr; Prev</button>
+        <button class="btn-ghost" id="tasksNext" type="button">Next &rarr;</button>
+        <button class="btn-ghost" id="tasksReload" type="button">Reload</button>
+      </div>
+    </section>
+
+    <!-- STATISTICS -->
+    <section id="panel-stats" class="panel">
+      <div class="panel-toolbar">
+        <h2>Statistics desk</h2>
+      </div>
+      <div class="stats-controls">
+        <select id="statsUserSelect"><option value="">All users (global)</option></select>
+        <input type="date" id="statsFrom" title="From, in UTC (optional)">
+        <input type="date" id="statsTo" title="To, in UTC (optional)">
+        <button class="btn-primary" id="fetchStatsBtn" type="button">Pull report</button>
+        <button class="btn-secondary" id="fetchAllStatsBtn" type="button">Breakdown — every user</button>
+      </div>
+      <div id="statsSingle" class="stat-report"></div>
+      <div id="statsTableWrap"></div>
+    </section>
+  </main>
+</div>
+
+<div class="modal-overlay hidden" id="modalOverlay">
+  <div class="modal">
+    <div class="modal-head">
+      <h3 id="modalTitle">Title</h3>
+      <button id="modalClose" type="button" aria-label="Close">&times;</button>
+    </div>
+    <form id="modalForm"></form>
+  </div>
+</div>
+
+<div class="toast hidden" id="toast"></div>
+
+<script>
+(function(){
+  "use strict";
+
+  /* ---------------- Helpers (base URL) ---------------- */
+  // Strips a trailing slash and, defensively, a trailing /users, /tasks, or
+  // /statistics segment the user may have accidentally left on the base URL
+  // (which would otherwise cause double-nested paths like /users/users).
+  function normalizeBaseUrl(raw){
+    let u = (raw || '').trim().replace(/\/+$/, '');
+    u = u.replace(/\/(users|tasks|statistics)$/i, '');
+    return u;
+  }
+
+  /* ---------------- State ---------------- */
+  const state = {
+    baseUrl: normalizeBaseUrl(document.getElementById('baseUrlInput').value),
+    users: new Map(),          // id -> user object
+    usersOffset: 0, usersLimit: 20,
+    tasksOffset: 0, tasksLimit: 20,
+    tasksFilterUserId: ""
+  };
+
+  /* ---------------- Helpers ---------------- */
+  const $ = (sel) => document.querySelector(sel);
+  const $all = (sel) => Array.from(document.querySelectorAll(sel));
+
+  function toast(message, type){
+    const el = $('#toast');
+    el.textContent = message;
+    el.className = 'toast show' + (type ? ' ' + type : '');
+    clearTimeout(toast._t);
+    toast._t = setTimeout(() => { el.classList.remove('show'); }, 3200);
+  }
+
+  function escapeHtml(str){
+    if (str === undefined || str === null) return '';
+    return String(str)
+      .replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
+      .replaceAll('"','&quot;');
+  }
+
+  // The backend stores and returns all timestamps in UTC, so we display them
+  // in UTC too, as a date only (no hour/minute), rather than converting to
+  // the viewer's local timezone.
+  function fmtDate(iso){
+    if (!iso) return '—';
+    const d = new Date(iso);
+    if (isNaN(d.getTime())) return iso;
+    return d.toLocaleDateString(undefined, {
+      year:'numeric', month:'short', day:'2-digit',
+      timeZone:'UTC'
+    });
+  }
+
+  // Parses a Go duration string like "26h3m4.5s" into a compact "1d 2h 3m" label.
+  function fmtGoDuration(str){
+    if (!str) return '—';
+    const m = /^(?:(\d+)h)?(?:(\d+)m)?(?:([\d.]+)s)?$/.exec(str.trim());
+    if (!m || (!m[1] && !m[2] && !m[3])) return str;
+    let totalMinutes = (parseInt(m[1]||'0',10) * 60) + parseInt(m[2]||'0',10);
+    const seconds = Math.round(parseFloat(m[3]||'0'));
+    const days = Math.floor(totalMinutes / 1440);
+    const hours = Math.floor((totalMinutes % 1440) / 60);
+    const mins = totalMinutes % 60;
+    const parts = [];
+    if (days) parts.push(days + 'd');
+    if (hours) parts.push(hours + 'h');
+    if (mins || (!days && !hours)) parts.push(mins + 'm');
+    if (!days && !hours && !mins && seconds) parts.push(seconds + 's');
+    return parts.join(' ') || '0m';
+  }
+
+  async function apiRequest(method, path, body){
+    const base = normalizeBaseUrl(state.baseUrl);
+    let res;
+    try{
+      res = await fetch(base + path, {
+        method,
+        headers: body !== undefined ? {'Content-Type':'application/json'} : undefined,
+        body: body !== undefined ? JSON.stringify(body) : undefined
+      });
+    } catch(networkErr){
+      throw new Error('Could not reach ' + base + ' — check the API base URL, that the server is running, and CORS settings.');
+    }
+    const text = await res.text();
+    let data = null;
+    if (text){
+      try { data = JSON.parse(text); } catch(e) { data = text; }
+    }
+    if (!res.ok){
+      const msg = (data && (data.message || data.error)) || ('Request failed (' + res.status + ')');
+      throw new Error(msg);
+    }
+    return data;
+  }
+
+  /* ---------------- Tabs ---------------- */
+  $all('.tab').forEach(tab => {
+    tab.addEventListener('click', () => {
+      $all('.tab').forEach(t => t.classList.remove('active'));
+      $all('.panel').forEach(p => p.classList.remove('active'));
+      tab.classList.add('active');
+      $('#panel-' + tab.dataset.tab).classList.add('active');
+      if (tab.dataset.tab === 'tasks') loadTasks();
+      if (tab.dataset.tab === 'stats') refreshStatsUserOptions();
+    });
+  });
+
+  /* ---------------- Connection ---------------- */
+  $('#connectBtn').addEventListener('click', () => {
+    state.baseUrl = normalizeBaseUrl($('#baseUrlInput').value);
+    $('#baseUrlInput').value = state.baseUrl;
+    checkConnection();
+    loadUsers();
+  });
+
+  async function checkConnection(){
+    const dot = $('#connStatus');
+    try{
+      await apiRequest('GET', '/users?limit=1&offset=0');
+      dot.className = 'status-dot ok';
+      dot.title = 'Connected';
+    } catch(e){
+      dot.className = 'status-dot bad';
+      dot.title = e.message;
+    }
+  }
+
+  /* ---------------- Modal ---------------- */
+  const modalOverlay = $('#modalOverlay');
+  const modalForm = $('#modalForm');
+
+  function openModal(title, fieldsHtml, onSubmit){
+    $('#modalTitle').textContent = title;
+    modalForm.innerHTML = fieldsHtml + `
+      <div class="modal-actions">
+        <button type="button" class="btn-secondary" id="modalCancel">Cancel</button>
+        <button type="submit" class="btn-primary" id="modalSubmit">Save</button>
+      </div>`;
+    modalOverlay.classList.remove('hidden');
+    $('#modalCancel').addEventListener('click', closeModal);
+    modalForm.onsubmit = async (ev) => {
+      ev.preventDefault();
+      const submitBtn = $('#modalSubmit');
+      submitBtn.disabled = true;
+      try{
+        await onSubmit(new FormData(modalForm));
+        closeModal();
+      } catch(err){
+        toast(err.message, 'error');
+      } finally {
+        submitBtn.disabled = false;
+      }
+    };
+    const firstInput = modalForm.querySelector('input,select,textarea');
+    if (firstInput) setTimeout(() => firstInput.focus(), 30);
+  }
+  function closeModal(){
+    modalOverlay.classList.add('hidden');
+    modalForm.onsubmit = null;
+  }
+  $('#modalClose').addEventListener('click', closeModal);
+  modalOverlay.addEventListener('click', (e) => { if (e.target === modalOverlay) closeModal(); });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeModal(); });
+
+  /* ================= USERS ================= */
+
+  function userOptionsHtml(selectedId, includeAll){
+    let html = includeAll ? '<option value="">All users</option>' : '<option value="">Select a user…</option>';
+    for (const u of state.users.values()){
+      html += `<option value="${u.id}" ${String(u.id)===String(selectedId)?'selected':''}>#${u.id} — ${escapeHtml(u.full_name)}</option>`;
+    }
+    return html;
+  }
+
+  function refreshUserDropdowns(){
+    $('#taskUserFilter').innerHTML = userOptionsHtml(state.tasksFilterUserId, true);
+    $('#statsUserSelect').innerHTML = '<option value="">All users (global)</option>' + userOptionsHtml('', false).replace('<option value="">Select a user…</option>','');
+  }
+  function refreshStatsUserOptions(){ refreshUserDropdowns(); }
+
+  async function loadUsers(){
+    const list = $('#usersList');
+    state.usersLimit = parseInt($('#usersLimit').value,10) || 20;
+    state.usersOffset = Math.max(0, parseInt($('#usersOffset').value,10) || 0);
+    list.innerHTML = '<div class="empty-state">Pulling cards…</div>';
+    try{
+      const users = await apiRequest('GET', `/users?limit=${state.usersLimit}&offset=${state.usersOffset}`);
+      state.users.clear();
+      (users || []).forEach(u => state.users.set(String(u.id), u));
+      renderUsers(users || []);
+      refreshUserDropdowns();
+      $('#connStatus').className = 'status-dot ok';
+    } catch(e){
+      list.innerHTML = `<div class="empty-state">${escapeHtml(e.message)}</div>`;
+      $('#connStatus').className = 'status-dot bad';
+    }
+  }
+
+  function renderUsers(users){
+    const list = $('#usersList');
+    if (!users.length){
+      list.innerHTML = '<div class="empty-state">No cards on file at this offset. Add one, or step back a page.</div>';
+      return;
+    }
+    list.innerHTML = users.map(u => `
+      <div class="rcard" data-id="${u.id}">
+        <div class="rcard-inner">
+          <div class="rcard-id"><span>No. ${String(u.id).padStart(4,'0')}</span><span>v${u.version ?? 1}</span></div>
+          <p class="rcard-title">${escapeHtml(u.full_name)}</p>
+          <p class="rcard-meta">${u.phone_number ? escapeHtml(u.phone_number) : '<em>no phone on file</em>'}</p>
+          <hr class="perforation">
+          <div class="rcard-actions">
+            <button class="btn-ghost" data-action="view-tasks">Tasks →</button>
+            <button class="btn-ghost" data-action="edit">Edit</button>
+            <button class="btn-danger" data-action="delete">Delete</button>
+          </div>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  $('#usersList').addEventListener('click', (e) => {
+    const btn = e.target.closest('button[data-action]');
+    if (!btn) return;
+    const card = e.target.closest('.rcard');
+    const id = card.dataset.id;
+    const user = state.users.get(id);
+    if (btn.dataset.action === 'edit') editUser(user);
+    if (btn.dataset.action === 'delete') deleteUser(user);
+    if (btn.dataset.action === 'view-tasks') {
+      state.tasksFilterUserId = id;
+      $all('.tab').forEach(t => t.classList.remove('active'));
+      $all('.panel').forEach(p => p.classList.remove('active'));
+      $('.tab[data-tab="tasks"]').classList.add('active');
+      $('#panel-tasks').classList.add('active');
+      refreshUserDropdowns();
+      $('#taskUserFilter').value = id;
+      loadTasks();
+    }
+  });
+
+  $('#newUserBtn').addEventListener('click', () => {
+    openModal('New card', `
+      <div class="field">
+        <label for="f_full_name">Full name</label>
+        <input id="f_full_name" name="full_name" type="text" minlength="3" maxlength="100" required placeholder="Ivan Ivanov">
+      </div>
+      <div class="field">
+        <label for="f_phone">Phone number</label>
+        <input id="f_phone" name="phone_number" type="text" minlength="10" maxlength="15" placeholder="+79998887766">
+        <div class="field-hint">Optional. 10–15 characters.</div>
+      </div>
+    `, async (fd) => {
+      const body = { full_name: fd.get('full_name').trim() };
+      const phone = fd.get('phone_number').trim();
+      if (phone) body.phone_number = phone;
+      await apiRequest('POST', '/users', body);
+      toast('Card added to the registry.', 'success');
+      loadUsers();
+    });
+  });
+
+  function editUser(user){
+    openModal('Edit card — #' + user.id, `
+      <div class="field">
+        <label for="f_full_name">Full name</label>
+        <input id="f_full_name" name="full_name" type="text" minlength="3" maxlength="100" required value="${escapeHtml(user.full_name)}">
+      </div>
+      <div class="field">
+        <label for="f_phone">Phone number</label>
+        <input id="f_phone" name="phone_number" type="text" minlength="10" maxlength="15" value="${escapeHtml(user.phone_number||'')}">
+      </div>
+    `, async (fd) => {
+      const body = {};
+      const name = fd.get('full_name').trim();
+      const phone = fd.get('phone_number').trim();
+      if (name && name !== user.full_name) body.full_name = name;
+      if (phone !== (user.phone_number||'')) body.phone_number = phone;
+      await apiRequest('PATCH', '/users/' + user.id, body);
+      toast('Card updated.', 'success');
+      loadUsers();
+    });
+  }
+
+  async function deleteUser(user){
+    if (!confirm(`Remove "${user.full_name}" (#${user.id}) from the registry? This cannot be undone.`)) return;
+    try{
+      await apiRequest('DELETE', '/users/' + user.id);
+      toast('Card removed.', 'success');
+      loadUsers();
+    } catch(e){ toast(e.message, 'error'); }
+  }
+
+  $('#usersPrev').addEventListener('click', () => {
+    $('#usersOffset').value = Math.max(0, (parseInt($('#usersOffset').value,10)||0) - (parseInt($('#usersLimit').value,10)||20));
+    loadUsers();
+  });
+  $('#usersNext').addEventListener('click', () => {
+    $('#usersOffset').value = (parseInt($('#usersOffset').value,10)||0) + (parseInt($('#usersLimit').value,10)||20);
+    loadUsers();
+  });
+  $('#usersReload').addEventListener('click', loadUsers);
+
+  /* ================= TASKS ================= */
+
+  async function loadTasks(){
+    const list = $('#tasksList');
+    state.tasksLimit = parseInt($('#tasksLimit').value,10) || 20;
+    state.tasksOffset = Math.max(0, parseInt($('#tasksOffset').value,10) || 0);
+    state.tasksFilterUserId = $('#taskUserFilter').value;
+    list.innerHTML = '<div class="empty-state">Pulling ledger entries…</div>';
+
+    // Ensure we have users cached for author names, without disturbing the users tab pager.
+    if (state.users.size === 0){
+      try {
+        const allUsers = await apiRequest('GET', '/users?limit=200&offset=0');
+        (allUsers||[]).forEach(u => state.users.set(String(u.id), u));
+        refreshUserDropdowns();
+        $('#taskUserFilter').value = state.tasksFilterUserId;
+      } catch(e){ /* non-fatal for tasks view */ }
+    }
+
+    let qs = `limit=${state.tasksLimit}&offset=${state.tasksOffset}`;
+    if (state.tasksFilterUserId) qs += `&user_id=${state.tasksFilterUserId}`;
+
+    try{
+      const tasks = await apiRequest('GET', `/tasks?${qs}`);
+      renderTasks(tasks || []);
+    } catch(e){
+      list.innerHTML = `<div class="empty-state">${escapeHtml(e.message)}</div>`;
+    }
+  }
+
+  function renderTasks(tasks){
+    const list = $('#tasksList');
+    if (!tasks.length){
+      list.innerHTML = '<div class="empty-state">No entries match this filter. Log a new task, or clear the filter.</div>';
+      return;
+    }
+    list.innerHTML = tasks.map(t => {
+      const author = state.users.get(String(t.author_user_id));
+      const authorLabel = author ? `${escapeHtml(author.full_name)} (#${t.author_user_id})` : `#${t.author_user_id}`;
+      return `
+      <div class="rcard" data-id="${t.id}">
+        <span class="stamp ${t.completed ? 'complete' : 'open'}">${t.completed ? 'Complete' : 'Open'}</span>
+        <div class="rcard-inner">
+          <div class="rcard-id"><span>No. ${String(t.id).padStart(4,'0')}</span><span>v${t.version ?? 1}</span></div>
+          <p class="rcard-title">${escapeHtml(t.title)}</p>
+          <p class="rcard-meta">Author — <strong>${authorLabel}</strong></p>
+          ${t.description ? `<p class="rcard-desc">${escapeHtml(t.description)}</p>` : ''}
+          <p class="rcard-meta">Created ${fmtDate(t.created_at)}${t.completed ? ' · Completed ' + fmtDate(t.completed_at) : ''}</p>
+          <hr class="perforation">
+          <div class="rcard-actions">
+            <label class="field-check" style="margin-right:auto;">
+              <input type="checkbox" data-action="toggle" ${t.completed ? 'checked' : ''}>
+              <span style="font-family:var(--font-mono);font-size:11px;color:var(--muted);text-transform:uppercase;">Done</span>
+            </label>
+            <button class="btn-ghost" data-action="edit">Edit</button>
+            <button class="btn-danger" data-action="delete">Delete</button>
+          </div>
+        </div>
+      </div>`;
+    }).join('');
+  }
+
+  $('#tasksList').addEventListener('click', async (e) => {
+    const card = e.target.closest('.rcard');
+    if (!card) return;
+    const id = card.dataset.id;
+
+    if (e.target.matches('input[data-action="toggle"]')){
+      const checkbox = e.target;
+      const completed = checkbox.checked;
+      checkbox.disabled = true;
+      try{
+        await apiRequest('PATCH', '/tasks/' + id, { completed });
+        toast(completed ? 'Marked complete.' : 'Reopened.', 'success');
+        loadTasks();
+      } catch(err){
+        toast(err.message, 'error');
+        checkbox.checked = !completed;
+        checkbox.disabled = false;
+      }
+      return;
+    }
+
+    const btn = e.target.closest('button[data-action]');
+    if (!btn) return;
+    if (btn.dataset.action === 'delete') deleteTask(id, card.querySelector('.rcard-title').textContent);
+    if (btn.dataset.action === 'edit') editTaskById(id);
+  });
+
+  function editTaskById(id){
+    (async () => {
+      try{
+        const t = await apiRequest('GET', '/tasks/' + id);
+        openModal('Edit entry — #' + t.id, `
+          <div class="field">
+            <label for="f_title">Title</label>
+            <input id="f_title" name="title" type="text" minlength="1" maxlength="100" required value="${escapeHtml(t.title)}">
+          </div>
+          <div class="field">
+            <label for="f_desc">Description</label>
+            <textarea id="f_desc" name="description" maxlength="1000">${escapeHtml(t.description||'')}</textarea>
+          </div>
+          <div class="field field-check">
+            <input id="f_completed" name="completed" type="checkbox" ${t.completed ? 'checked' : ''}>
+            <label for="f_completed">Completed</label>
+          </div>
+        `, async (fd) => {
+          const body = {};
+          const title = fd.get('title').trim();
+          const desc = fd.get('description').trim();
+          const completed = fd.get('completed') === 'on';
+          if (title && title !== t.title) body.title = title;
+          if (desc !== (t.description||'')) body.description = desc;
+          if (completed !== t.completed) body.completed = completed;
+          await apiRequest('PATCH', '/tasks/' + t.id, body);
+          toast('Entry updated.', 'success');
+          loadTasks();
+        });
+      } catch(e){ toast(e.message, 'error'); }
+    })();
+  }
+
+  async function deleteTask(id, title){
+    if (!confirm(`Delete task "${title}" (#${id})? This cannot be undone.`)) return;
+    try{
+      await apiRequest('DELETE', '/tasks/' + id);
+      toast('Entry deleted.', 'success');
+      loadTasks();
+    } catch(e){ toast(e.message, 'error'); }
+  }
+
+  $('#newTaskBtn').addEventListener('click', () => {
+    if (state.users.size === 0){
+      toast('Add at least one user before logging a task.', 'error');
+      return;
+    }
+    openModal('New ledger entry', `
+      <div class="field">
+        <label for="f_author">Author</label>
+        <select id="f_author" name="author_user_id" required>${userOptionsHtml(state.tasksFilterUserId, false)}</select>
+      </div>
+      <div class="field">
+        <label for="f_title">Title</label>
+        <input id="f_title" name="title" type="text" minlength="1" maxlength="100" required placeholder="Task title">
+      </div>
+      <div class="field">
+        <label for="f_desc">Description</label>
+        <textarea id="f_desc" name="description" maxlength="1000" placeholder="Optional details"></textarea>
+      </div>
+    `, async (fd) => {
+      const body = {
+        author_user_id: parseInt(fd.get('author_user_id'),10),
+        title: fd.get('title').trim()
+      };
+      const desc = fd.get('description').trim();
+      if (desc) body.description = desc;
+      await apiRequest('POST', '/tasks', body);
+      toast('Entry logged.', 'success');
+      loadTasks();
+    });
+  });
+
+  $('#taskUserFilter').addEventListener('change', () => {
+    $('#tasksOffset').value = 0;
+    loadTasks();
+  });
+  $('#tasksPrev').addEventListener('click', () => {
+    $('#tasksOffset').value = Math.max(0, (parseInt($('#tasksOffset').value,10)||0) - (parseInt($('#tasksLimit').value,10)||20));
+    loadTasks();
+  });
+  $('#tasksNext').addEventListener('click', () => {
+    $('#tasksOffset').value = (parseInt($('#tasksOffset').value,10)||0) + (parseInt($('#tasksLimit').value,10)||20);
+    loadTasks();
+  });
+  $('#tasksReload').addEventListener('click', loadTasks);
+
+  /* ================= STATISTICS ================= */
+
+  // The backend's GetTimeQueryParam parses from/to with the Go layout
+  // "2006-01-02" — a plain date, not full RFC3339 — for both params. The
+  // <input type="date"> value is already in that exact "YYYY-MM-DD" shape,
+  // so it's sent through as-is rather than expanded into a timestamp.
+  function isoOrUndefined(inputEl){
+    const v = inputEl.value;
+    return v ? v : undefined;
+  }
+
+  function statTileHtml(stats){
+    return `
+      <div class="stat-tile"><span class="n">${stats.tasks_created ?? 0}</span><span class="l">Tasks created</span></div>
+      <div class="stat-tile"><span class="n">${stats.tasks_completed ?? 0}</span><span class="l">Tasks completed</span></div>
+      <div class="stat-tile"><span class="n">${stats.tasks_completed_rate !== undefined ? Math.round(stats.tasks_completed_rate) + '%' : '—'}</span><span class="l">Completion rate</span></div>
+      <div class="stat-tile"><span class="n" style="font-size:22px;">${fmtGoDuration(stats.tasks_average_completion_time)}</span><span class="l">Avg. completion time</span></div>
+    `;
+  }
+
+  $('#fetchStatsBtn').addEventListener('click', async () => {
+    const userId = $('#statsUserSelect').value;
+    const from = isoOrUndefined($('#statsFrom'));
+    const to = isoOrUndefined($('#statsTo'));
+    let qs = [];
+    if (userId) qs.push('user_id=' + userId);
+    if (from) qs.push('from=' + encodeURIComponent(from));
+    if (to) qs.push('to=' + encodeURIComponent(to));
+    $('#statsSingle').innerHTML = '<div class="empty-state">Pulling report…</div>';
+    $('#statsTableWrap').innerHTML = '';
+    try{
+      const stats = await apiRequest('GET', '/statistics' + (qs.length ? '?' + qs.join('&') : ''));
+      $('#statsSingle').innerHTML = statTileHtml(stats);
+    } catch(e){
+      $('#statsSingle').innerHTML = `<div class="empty-state">${escapeHtml(e.message)}</div>`;
+    }
+  });
+
+  $('#fetchAllStatsBtn').addEventListener('click', async () => {
+    $('#statsSingle').innerHTML = '';
+    const wrap = $('#statsTableWrap');
+    wrap.innerHTML = '<div class="empty-state">Pulling a report for every user…</div>';
+    try{
+      if (state.users.size === 0){
+        const allUsers = await apiRequest('GET', '/users?limit=200&offset=0');
+        (allUsers||[]).forEach(u => state.users.set(String(u.id), u));
+        refreshUserDropdowns();
+      }
+      const from = isoOrUndefined($('#statsFrom'));
+      const to = isoOrUndefined($('#statsTo'));
+      const users = Array.from(state.users.values());
+      if (!users.length){
+        wrap.innerHTML = '<div class="empty-state">No users on file yet.</div>';
+        return;
+      }
+      const rows = await Promise.all(users.map(async (u) => {
+        let qs = ['user_id=' + u.id];
+        if (from) qs.push('from=' + encodeURIComponent(from));
+        if (to) qs.push('to=' + encodeURIComponent(to));
+        try{
+          const s = await apiRequest('GET', '/statistics?' + qs.join('&'));
+          return { user: u, stats: s, error: null };
+        } catch(e){
+          return { user: u, stats: null, error: e.message };
+        }
+      }));
+      wrap.innerHTML = `
+        <table class="stats-table">
+          <thead>
+            <tr><th>User</th><th>Created</th><th>Completed</th><th>Rate</th><th>Avg. time</th></tr>
+          </thead>
+          <tbody>
+            ${rows.map(r => r.error ? `
+              <tr><td>${escapeHtml(r.user.full_name)} (#${r.user.id})</td><td colspan="4" style="color:var(--rust);">${escapeHtml(r.error)}</td></tr>
+            ` : `
+              <tr>
+                <td>${escapeHtml(r.user.full_name)} (#${r.user.id})</td>
+                <td class="num">${r.stats.tasks_created ?? 0}</td>
+                <td class="num">${r.stats.tasks_completed ?? 0}</td>
+                <td class="num">${r.stats.tasks_completed_rate !== undefined ? Math.round(r.stats.tasks_completed_rate*100) + '%' : '—'}</td>
+                <td class="num">${fmtGoDuration(r.stats.tasks_average_completion_time)}</td>
+              </tr>
+            `).join('')}
+          </tbody>
+        </table>
+      `;
+    } catch(e){
+      wrap.innerHTML = `<div class="empty-state">${escapeHtml(e.message)}</div>`;
+    }
+  });
+
+  /* ---------------- Init ---------------- */
+  checkConnection();
+  loadUsers();
+
+})();
+</script>
+</body>
+</html>
