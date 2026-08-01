@@ -14,7 +14,7 @@ type GetTasksResponse []TaskDTOResponse
 
 // GetTasks godoc
 // @Summary Get tasks
-// @Description Get tasks from system
+// @Description Get tasks from system with optional filters
 // @Tags tasks
 // @Produce json
 // @Param userID query int false "User's ID"

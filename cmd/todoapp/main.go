@@ -22,6 +22,9 @@ import (
 	users_postgres_repository "github.com/pchek28/TODO_APP_GOLANG/internal/features/users/repository/postgres"
 	users_service "github.com/pchek28/TODO_APP_GOLANG/internal/features/users/service"
 	users_transport_http "github.com/pchek28/TODO_APP_GOLANG/internal/features/users/transport/http"
+	web_fs_repository "github.com/pchek28/TODO_APP_GOLANG/internal/features/web/repository/file_system"
+	web_service "github.com/pchek28/TODO_APP_GOLANG/internal/features/web/service"
+	web_transport_http "github.com/pchek28/TODO_APP_GOLANG/internal/features/web/transport/http"
 	"go.uber.org/zap"
 
 	_ "github.com/pchek28/TODO_APP_GOLANG/docs"
@@ -79,6 +82,11 @@ func main() {
 	statisticsService := statistics_service.NewStatisticsService(statisticsRepository)
 	statisticsTransportHTTP := statistics_transport_http.NewStatisticsHTTPHandler(statisticsService)
 
+	logger.Debug("initializing feature", zap.String("feature", "web"))
+	webRepository := web_fs_repository.NewWebRepository()
+	webService := web_service.NewWebService(webRepository)
+	webTransportHTTP := web_transport_http.NewWebHTTPHandler(webService)
+
 	logger.Debug("initializing HTTP server")
 	httpServer := core_http_server.NewHTTPServer(
 		core_http_server.NewConfigMust(),
@@ -93,7 +101,6 @@ func main() {
 	apiVersionRouterV1.RegisterRoutes(usersTransportHTTP.Routes()...)
 	apiVersionRouterV1.RegisterRoutes(tasksTransportHTTP.Routes()...)
 	apiVersionRouterV1.RegisterRoutes(statisticsTransportHTTP.Routes()...)
-
 	// Example of usage Middleware on ApiRouter
 	// apiVersionRouterV2 := core_http_server.NewApiVersionRouter(core_http_server.ApiVersion2, core_http_middleware.Dummy("api v2 middleware"))
 	// apiVersionRouterV2.RegisterRoutes(usersTransportHTTP.Routes()...)
@@ -103,6 +110,7 @@ func main() {
 	// apiVersionRouterV2,
 	)
 
+	httpServer.RegisterRoutes(webTransportHTTP.Routes()...)
 	httpServer.RegisterSwagger()
 
 	if err := httpServer.Run(ctx); err != nil {

@@ -1,0 +1,71 @@
+TODO_APP_GOLANG/
+│
+├── cmd/
+├── internal/
+├── docs/
+│
+├── web/
+│   │
+│   ├── index.html
+│   │
+│   ├── pages/
+│   │   ├── users.html
+│   │   ├── tasks.html
+│   │   └── statistics.html
+│   │
+│   ├── components/
+│   │   ├── navbar.html
+│   │   ├── footer.html
+│   │   ├── user-modal.html
+│   │   ├── task-modal.html
+│   │   ├── confirm-modal.html
+│   │   └── loader.html
+│   │
+│   ├── css/
+│   │   ├── style.css
+│   │   ├── layout.css
+│   │   ├── navbar.css
+│   │   ├── table.css
+│   │   ├── modal.css
+│   │   └── statistics.css
+│   │
+│   ├── js/
+│   │
+│   │   ├── api/
+│   │   │   ├── api.js
+│   │   │   ├── usersApi.js
+│   │   │   ├── tasksApi.js
+│   │   │   └── statisticsApi.js
+│   │   │
+│   │   ├── users/
+│   │   │   ├── users.js
+│   │   │   ├── usersService.js
+│   │   │   ├── usersTable.js
+│   │   │   └── usersModal.js
+│   │   │
+│   │   ├── tasks/
+│   │   │   ├── tasks.js
+│   │   │   ├── tasksService.js
+│   │   │   ├── tasksTable.js
+│   │   │   └── tasksModal.js
+│   │   │
+│   │   ├── statistics/
+│   │   │   └── statistics.js
+│   │   │
+│   │   ├── shared/
+│   │   │   ├── app.js
+│   │   │   ├── layout.js
+│   │   │   ├── toast.js
+│   │   │   ├── loading.js
+│   │   │   ├── validation.js
+│   │   │   ├── utils.js
+│   │   │   ├── pagination.js
+│   │   │   └── confirm.js
+│   │   │
+│   │   └── app.js
+│   │
+│   └── assets/
+│       ├── logo.svg
+│       └── favicon.ico
+│
+└── README.md

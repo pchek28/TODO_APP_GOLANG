@@ -49,7 +49,6 @@ definitions:
         example: 1
         type: integer
       completed:
-        example: true
         type: boolean
       completed_at:
         example: "2023-01-01T00:00:00Z"
@@ -73,7 +72,6 @@ definitions:
   internal_features_tasks_transport_http.PatchTaskRequest:
     properties:
       completed:
-        example: true
         type: boolean
       description:
         example: Task description
@@ -88,7 +86,6 @@ definitions:
         example: 1
         type: integer
       completed:
-        example: true
         type: boolean
       completed_at:
         example: "2023-01-01T00:00:00Z"
@@ -115,7 +112,6 @@ definitions:
         example: 1
         type: integer
       completed:
-        example: true
         type: boolean
       completed_at:
         example: "2023-01-01T00:00:00Z"
@@ -229,17 +225,17 @@ info:
 paths:
   /statistics:
     get:
-      description: Get statistics from system
+      description: Get statistics from system with optional filters
       parameters:
       - description: User's ID
         in: query
         name: userID
         type: integer
-      - description: From time in RFC3339 format
+      - description: 'From time in '
         in: query
         name: from
         type: string
-      - description: To time in RFC3339 format
+      - description: 'To time in '
         in: query
         name: to
         type: string
@@ -263,7 +259,7 @@ paths:
       - statistics
   /tasks:
     get:
-      description: Get tasks from system
+      description: Get tasks from system with optional filters
       parameters:
       - description: User's ID
         in: query
@@ -388,7 +384,7 @@ paths:
         Patch task from system
         ### Logic of updating fields (Three-state logic):
         1. **The field was not passed**: `description` ignored
-        2. **The value is passed**: `"description": "+71112223344"` - change description
+        2. **The value is passed**: `"description": "new description"` - change description
         3. **Null passed** `"description": null` - set to Null
         Ban: `title` can't be Null
       parameters:
@@ -431,7 +427,7 @@ paths:
       - tasks
   /users:
     get:
-      description: Get users from system
+      description: Get users from system with optional filters
       parameters:
       - description: Limit users
         in: query

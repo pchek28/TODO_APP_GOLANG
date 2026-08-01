@@ -20,13 +20,13 @@ func (s *TasksService) GetTasks(
 			core_errors.ErrInvalidArgument,
 		)
 	}
-	if limit != nil && *userID < 0 {
+	if limit != nil && *limit < 0 {
 		return nil, fmt.Errorf(
 			"limit must be non-negative: %w",
 			core_errors.ErrInvalidArgument,
 		)
 	}
-	if offset != nil && *userID < 0 {
+	if offset != nil && *offset < 0 {
 		return nil, fmt.Errorf(
 			"offset must be non-negative: %w",
 			core_errors.ErrInvalidArgument,
