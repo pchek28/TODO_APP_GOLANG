@@ -6,7 +6,8 @@ services:
     container_name: todoapp
     environment:
       - HTTP_ADDR=${HTTP_ADDR}
-      - HTTP_SHUTDOWN_TIMEOUT=${HTTP_SHUTDOWN_TIMEOUT}
+      - HTTP_SHUTDOWN_TIMEOUT=${HTTP_SHUTDOWN_TIMEOUT}  
+      - ALLOWED_ORIGINS=${ALLOWED_ORIGINS}
       - POSTGRES_HOST=todoapp-postgres
       - POSTGRES_USER=${POSTGRES_USER}
       - POSTGRES_PASSWORD=${POSTGRES_PASSWORD}
