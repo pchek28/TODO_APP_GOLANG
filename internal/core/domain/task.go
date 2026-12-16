@@ -131,10 +131,10 @@ func NewTaskPatch(
 
 func (p *TaskPatch) Validate() error {
 	if p.Title.Set && p.Title.Value == nil {
-		return fmt.Errorf("Title must be not null: %w", core_errors.ErrInvalidArgument)
+		return fmt.Errorf("title must be not null: %w", core_errors.ErrInvalidArgument)
 	}
 	if p.Completed.Set && p.Completed.Value == nil {
-		return fmt.Errorf("Title must be not null: %w", core_errors.ErrInvalidArgument)
+		return fmt.Errorf("title must be not null: %w", core_errors.ErrInvalidArgument)
 	}
 
 	return nil
