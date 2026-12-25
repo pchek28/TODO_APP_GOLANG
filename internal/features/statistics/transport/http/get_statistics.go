@@ -5,6 +5,7 @@ import (
 	"net/http"
 	"time"
 
+	core_auth "github.com/pchek28/TODO_APP_GOLANG/internal/core/auth"
 	"github.com/pchek28/TODO_APP_GOLANG/internal/core/domain"
 	core_logger "github.com/pchek28/TODO_APP_GOLANG/internal/core/logger"
 	core_http_request "github.com/pchek28/TODO_APP_GOLANG/internal/core/transport/http/request"
@@ -36,7 +37,7 @@ func (h *StatisticsHTTPHandler) GetStatistics(rw http.ResponseWriter, r *http.Re
 	log := core_logger.FromContext(ctx)
 	responseHandler := core_http_response.NewHTTPResponseHandler(log, rw)
 
-	userID, fromTime, toTime, err := GetUserIDFromToQueryParams(r)
+	fromTime, toTime, err := GetFromToQueryParams(r)
 	if err != nil {
 		responseHandler.ErrorResponse(
 			err,
@@ -45,7 +46,9 @@ func (h *StatisticsHTTPHandler) GetStatistics(rw http.ResponseWriter, r *http.Re
 		return
 	}
 
-	statistics, err := h.statisticsService.GetStatistics(ctx, userID, fromTime, toTime)
+	identify, _ := core_auth.FromContext(r.Context())
+
+	statistics, err := h.statisticsService.GetStatistics(ctx, identify.UserID, fromTime, toTime)
 	if err != nil {
 		responseHandler.ErrorResponse(
 			err,
@@ -73,18 +76,14 @@ func toDTOfromDomain(statistics domain.Statistics) GetStatisticsResponse {
 	}
 }
 
-func GetUserIDFromToQueryParams(r *http.Request) (*int, *time.Time, *time.Time, error) {
-	userID, err := core_http_request.GetIntQueryParam(r, feature_constants.UserIDQueryParamKey)
-	if err != nil {
-		return nil, nil, nil, fmt.Errorf("get `user_id` from query param: %w", err)
-	}
+func GetFromToQueryParams(r *http.Request) (*time.Time, *time.Time, error) {
 	fromTime, err := core_http_request.GetTimeQueryParam(r, feature_constants.FromQueryParamKey)
 	if err != nil {
-		return nil, nil, nil, fmt.Errorf("get `from` from query param: %w", err)
+		return nil, nil, fmt.Errorf("get `from` from query param: %w", err)
 	}
 	toTime, err := core_http_request.GetTimeQueryParam(r, feature_constants.ToQueryParamKey)
 	if err != nil {
-		return nil, nil, nil, fmt.Errorf("get `to` from query param: %w", err)
+		return nil, nil, fmt.Errorf("get `to` from query param: %w", err)
 	}
-	return userID, fromTime, toTime, nil
+	return fromTime, toTime, nil
 }

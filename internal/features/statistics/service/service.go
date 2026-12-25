@@ -4,6 +4,7 @@ import (
 	"context"
 	"time"
 
+	"github.com/google/uuid"
 	"github.com/pchek28/TODO_APP_GOLANG/internal/core/domain"
 )
 
@@ -14,7 +15,7 @@ type StatisticsService struct {
 type StatisticsRepository interface {
 	GetTasks(
 		ctx context.Context,
-		userID *int,
+		userID uuid.UUID,
 		fromTime *time.Time,
 		toTime *time.Time,
 	) ([]domain.Task, error)

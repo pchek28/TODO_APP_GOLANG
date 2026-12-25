@@ -3,6 +3,7 @@ package tasks_postgres_repository
 import (
 	"time"
 
+	"github.com/google/uuid"
 	"github.com/pchek28/TODO_APP_GOLANG/internal/core/domain"
 )
 
@@ -14,7 +15,7 @@ type TaskModel struct {
 	Completed    bool
 	CreatedAt    time.Time
 	CompletedAt  *time.Time
-	AuthorUserID int
+	AuthorUserID uuid.UUID
 }
 
 func TaskDomainFromModel(task TaskModel) domain.Task {

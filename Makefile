@@ -8,6 +8,7 @@ export PROJECT_ROOT := $(shell pwd)
 .PHONY: env-up env-down env-cleanup env-port-forwarder env-port-close migrate-create migrate-up migrate-down migrate-action migrate-force-up todoapp-run
 
 env-up:
+	@mkdir -p .out/logs .out/pgdata
 	@docker compose up -d todoapp-postgres
 
 env-down:

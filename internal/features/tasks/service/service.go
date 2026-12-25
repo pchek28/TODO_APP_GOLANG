@@ -3,6 +3,7 @@ package tasks_service
 import (
 	"context"
 
+	"github.com/google/uuid"
 	"github.com/pchek28/TODO_APP_GOLANG/internal/core/domain"
 )
 
@@ -17,22 +18,25 @@ type TasksRepository interface {
 	) (domain.Task, error)
 	GetTasks(
 		ctx context.Context,
-		userID *int,
+		userID uuid.UUID,
 		limit *int,
 		offset *int,
 	) ([]domain.Task, error)
 	GetTask(
 		ctx context.Context,
 		id int,
+		userID uuid.UUID,
 	) (domain.Task, error)
 	DeleteTask(
 		ctx context.Context,
 		id int,
+		userID uuid.UUID,
 	) error
 	PatchTask(
 		ctx context.Context,
 		id int,
 		task domain.Task,
+		userID uuid.UUID,
 	) (domain.Task, error)
 }
 

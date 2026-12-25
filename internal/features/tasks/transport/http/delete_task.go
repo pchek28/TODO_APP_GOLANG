@@ -3,6 +3,7 @@ package tasks_transport_http
 import (
 	"net/http"
 
+	core_auth "github.com/pchek28/TODO_APP_GOLANG/internal/core/auth"
 	core_logger "github.com/pchek28/TODO_APP_GOLANG/internal/core/logger"
 	core_http_request "github.com/pchek28/TODO_APP_GOLANG/internal/core/transport/http/request"
 	core_http_response "github.com/pchek28/TODO_APP_GOLANG/internal/core/transport/http/response"
@@ -29,7 +30,9 @@ func (h *TasksHTTPHandler) DeleteTask(rw http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	if err := h.tasksService.DeleteTask(ctx, taskID); err != nil {
+	identify, _ := core_auth.FromContext(r.Context())
+
+	if err := h.tasksService.DeleteTask(ctx, taskID, identify.UserID); err != nil {
 		responseHandler.ErrorResponse(err, "failed to delete task")
 		return
 	}

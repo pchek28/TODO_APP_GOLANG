@@ -6,12 +6,13 @@ import (
 	"strings"
 	"time"
 
+	"github.com/google/uuid"
 	"github.com/pchek28/TODO_APP_GOLANG/internal/core/domain"
 )
 
 func (r *StatisticsRepository) GetTasks(
 	ctx context.Context,
-	userID *int,
+	userID uuid.UUID,
 	fromTime *time.Time,
 	toTime *time.Time,
 ) ([]domain.Task, error) {
@@ -27,10 +28,8 @@ func (r *StatisticsRepository) GetTasks(
 	args := []any{}
 	conditions := []string{}
 
-	if userID != nil {
-		conditions = append(conditions, fmt.Sprintf("author_user_id=$%d", len(args)+1))
-		args = append(args, userID)
-	}
+	conditions = append(conditions, fmt.Sprintf("author_user_id=$%d", len(args)+1))
+	args = append(args, userID)
 
 	if fromTime != nil {
 		conditions = append(conditions, fmt.Sprintf("created_at>=$%d", len(args)+1))

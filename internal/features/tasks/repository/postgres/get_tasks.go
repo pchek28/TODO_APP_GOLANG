@@ -4,12 +4,13 @@ import (
 	"context"
 	"fmt"
 
+	"github.com/google/uuid"
 	"github.com/pchek28/TODO_APP_GOLANG/internal/core/domain"
 )
 
 func (r *TasksRepository) GetTasks(
 	ctx context.Context,
-	userID *int,
+	userID uuid.UUID,
 	limit *int,
 	offset *int,
 ) ([]domain.Task, error) {
@@ -19,7 +20,7 @@ func (r *TasksRepository) GetTasks(
 	query := `
 	SELECT id, version, title, description, completed, created_at, completed_at, author_user_id
 	FROM todoapp.tasks
-	WHERE ($1::int IS NULL OR author_user_id = $1)
+	WHERE author_user_id = $1
 	ORDER BY id ASC
 	LIMIT $2
 	OFFSET $3;

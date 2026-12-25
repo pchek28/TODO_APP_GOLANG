@@ -5,13 +5,14 @@ import (
 	"fmt"
 	"time"
 
+	"github.com/google/uuid"
 	"github.com/pchek28/TODO_APP_GOLANG/internal/core/domain"
 	core_errors "github.com/pchek28/TODO_APP_GOLANG/internal/core/errors"
 )
 
 func (s *StatisticsService) GetStatistics(
 	ctx context.Context,
-	userID *int,
+	userID uuid.UUID,
 	fromTime *time.Time,
 	toTime *time.Time,
 ) (domain.Statistics, error) {

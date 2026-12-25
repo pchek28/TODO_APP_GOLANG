@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 
+	"github.com/google/uuid"
 	"github.com/pchek28/TODO_APP_GOLANG/internal/core/domain"
 	core_errors "github.com/pchek28/TODO_APP_GOLANG/internal/core/errors"
 	core_postgres_pool "github.com/pchek28/TODO_APP_GOLANG/internal/core/repository/postgres/pool"
@@ -13,6 +14,7 @@ import (
 func (r *TasksRepository) GetTask(
 	ctx context.Context,
 	id int,
+	userID uuid.UUID,
 ) (domain.Task, error) {
 	ctx, cancel := context.WithTimeout(ctx, r.pool.OpTimeOut())
 	defer cancel()
@@ -20,10 +22,10 @@ func (r *TasksRepository) GetTask(
 	query := `
 	SELECT id, version, title, description, completed, created_at, completed_at, author_user_id
 	FROM todoapp.tasks
-	WHERE id = $1
+	WHERE id = $1 AND author_user_id = $2
 	`
 
-	row := r.pool.QueryRow(ctx, query, id)
+	row := r.pool.QueryRow(ctx, query, id, userID)
 
 	var taskModel TaskModel
 	if err := row.Scan(

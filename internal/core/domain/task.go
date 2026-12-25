@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"time"
 
+	"github.com/google/uuid"
 	core_errors "github.com/pchek28/TODO_APP_GOLANG/internal/core/errors"
 )
 
@@ -17,7 +18,7 @@ type Task struct {
 	CreatedAt   time.Time
 	CompletedAt *time.Time
 
-	AuthorUserID int
+	AuthorUserID uuid.UUID
 }
 
 func NewTask(
@@ -28,7 +29,7 @@ func NewTask(
 	completed bool,
 	createdAt time.Time,
 	completedAt *time.Time,
-	authorUserID int,
+	authorUserID uuid.UUID,
 ) Task {
 	return Task{
 		ID:           id,
@@ -45,7 +46,7 @@ func NewTask(
 func NewTaskUnitialized(
 	title string,
 	description *string,
-	authorUserID int,
+	authorUserID uuid.UUID,
 ) Task {
 	return NewTask(
 		UninitializedID,

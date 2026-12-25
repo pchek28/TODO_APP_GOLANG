@@ -4,22 +4,17 @@ import (
 	"context"
 	"fmt"
 
+	"github.com/google/uuid"
 	"github.com/pchek28/TODO_APP_GOLANG/internal/core/domain"
 	core_errors "github.com/pchek28/TODO_APP_GOLANG/internal/core/errors"
 )
 
 func (s *TasksService) GetTasks(
 	ctx context.Context,
-	userID *int,
+	userID uuid.UUID,
 	limit *int,
 	offset *int,
 ) ([]domain.Task, error) {
-	if userID != nil && *userID < 0 {
-		return nil, fmt.Errorf(
-			"userID must be non-negative: %w",
-			core_errors.ErrInvalidArgument,
-		)
-	}
 	if limit != nil && *limit < 0 {
 		return nil, fmt.Errorf(
 			"limit must be non-negative: %w",

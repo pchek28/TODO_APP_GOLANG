@@ -5,6 +5,7 @@ import (
 	"net/http"
 	"time"
 
+	"github.com/google/uuid"
 	"github.com/pchek28/TODO_APP_GOLANG/internal/core/domain"
 	core_http_server "github.com/pchek28/TODO_APP_GOLANG/internal/core/transport/http/server"
 )
@@ -16,7 +17,7 @@ type StatisticsHTTPHandler struct {
 type StatisticsService interface {
 	GetStatistics(
 		ctx context.Context,
-		userID *int,
+		userID uuid.UUID,
 		fromTime *time.Time,
 		toTime *time.Time,
 	) (domain.Statistics, error)
@@ -38,5 +39,4 @@ func (h *StatisticsHTTPHandler) Routes() []core_http_server.Route {
 			Handler: h.GetStatistics,
 		},
 	}
-
 }
