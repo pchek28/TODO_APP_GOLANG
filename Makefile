@@ -100,3 +100,8 @@ swagger-gen:
 
 ps:
 	@docker compose ps
+
+all-run:
+	make env-up 
+	make migrate-up 
+	make env-port-forwarder 
