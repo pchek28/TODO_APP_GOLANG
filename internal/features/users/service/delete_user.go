@@ -3,11 +3,13 @@ package users_service
 import (
 	"context"
 	"fmt"
+
+	"github.com/google/uuid"
 )
 
 func (s *UsersService) DeleteUser(
 	ctx context.Context,
-	id int,
+	id uuid.UUID,
 ) error {
 	err := s.UsersRepository.DeleteUser(ctx, id)
 	if err != nil {

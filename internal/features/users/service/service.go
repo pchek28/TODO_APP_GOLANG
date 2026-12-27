@@ -3,6 +3,7 @@ package users_service
 import (
 	"context"
 
+	"github.com/google/uuid"
 	"github.com/pchek28/TODO_APP_GOLANG/internal/core/domain"
 )
 
@@ -13,6 +14,7 @@ type UsersService struct {
 type UsersRepository interface {
 	CreateUser(
 		ctx context.Context,
+		id uuid.UUID,
 		user domain.User,
 	) (domain.User, error)
 
@@ -24,17 +26,17 @@ type UsersRepository interface {
 
 	GetUser(
 		ctx context.Context,
-		id int,
+		id uuid.UUID,
 	) (domain.User, error)
 
 	DeleteUser(
 		ctx context.Context,
-		id int,
+		id uuid.UUID,
 	) error
 
 	PatchUser(
 		ctx context.Context,
-		id int,
+		id uuid.UUID,
 		puser domain.User,
 	) (domain.User, error)
 }

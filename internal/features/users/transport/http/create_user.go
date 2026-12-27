@@ -3,6 +3,7 @@ package users_transport_http
 import (
 	"net/http"
 
+	core_auth "github.com/pchek28/TODO_APP_GOLANG/internal/core/auth"
 	"github.com/pchek28/TODO_APP_GOLANG/internal/core/domain"
 	core_logger "github.com/pchek28/TODO_APP_GOLANG/internal/core/logger"
 	core_http_request "github.com/pchek28/TODO_APP_GOLANG/internal/core/transport/http/request"
@@ -41,7 +42,9 @@ func (h *UsersHTTPHandler) CreateUser(rw http.ResponseWriter, r *http.Request) {
 
 	userDomain := domainFromDTO(req)
 
-	userDomain, err := h.usersService.CreateUser(ctx, userDomain)
+	identify, _ := core_auth.FromContext(r.Context())
+
+	userDomain, err := h.usersService.CreateUser(ctx, identify.UserID, userDomain)
 	if err != nil {
 		responseHandler.ErrorResponse(err, "failed to create use")
 

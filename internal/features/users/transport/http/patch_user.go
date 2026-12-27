@@ -5,6 +5,7 @@ import (
 	"net/http"
 	"strings"
 
+	core_auth "github.com/pchek28/TODO_APP_GOLANG/internal/core/auth"
 	"github.com/pchek28/TODO_APP_GOLANG/internal/core/domain"
 	core_logger "github.com/pchek28/TODO_APP_GOLANG/internal/core/logger"
 	core_http_request "github.com/pchek28/TODO_APP_GOLANG/internal/core/transport/http/request"
@@ -71,15 +72,6 @@ func (h *UsersHTTPHandler) PatchUser(rw http.ResponseWriter, r *http.Request) {
 	log := core_logger.FromContext(ctx)
 	responseHandler := core_http_response.NewHTTPResponseHandler(log, rw)
 
-	userID, err := core_http_request.GetIntPathValue(r, "id")
-	if err != nil {
-		responseHandler.ErrorResponse(
-			err,
-			"failed to get userID path value",
-		)
-		return
-	}
-
 	var request PatchUserRequest
 	if err := core_http_request.DecodeAndValidateRequest(r, &request); err != nil {
 		responseHandler.ErrorResponse(
@@ -91,7 +83,9 @@ func (h *UsersHTTPHandler) PatchUser(rw http.ResponseWriter, r *http.Request) {
 
 	userPatch := userPatchFromRequest(request)
 
-	userDomain, err := h.usersService.PatchUser(ctx, userID, userPatch)
+	identify, _ := core_auth.FromContext(r.Context())
+
+	userDomain, err := h.usersService.PatchUser(ctx, identify.UserID, userPatch)
 	if err != nil {
 		responseHandler.ErrorResponse(
 			err,

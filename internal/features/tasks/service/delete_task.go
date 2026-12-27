@@ -13,7 +13,7 @@ func (s *TasksService) DeleteTask(
 	userID uuid.UUID,
 ) error {
 	if err := s.tasksRepository.DeleteTask(ctx, id, userID); err != nil {
-		return fmt.Errorf("failed to delete task from repository")
+		return fmt.Errorf("failed to delete task from repository: %w", err)
 	}
 	return nil
 }

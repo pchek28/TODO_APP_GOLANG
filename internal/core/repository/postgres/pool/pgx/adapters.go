@@ -33,6 +33,7 @@ type pgxCommandTag struct {
 func mapErrors(err error) error {
 	const (
 		pgxViolatesForeignKeyErrorCode = "23503"
+		pgxUniqueViolationKeyErrorCode = "23505"
 	)
 
 	if err != nil {
@@ -40,14 +41,24 @@ func mapErrors(err error) error {
 			return core_postgres_pool.ErrNoRows
 		}
 
-		var pgErr *pgconn.PgError
-		if errors.As(err, &pgErr) {
-			if pgErr.Code == pgxViolatesForeignKeyErrorCode {
-				return fmt.Errorf(
-					"%v: %w",
-					err,
-					core_postgres_pool.ErrViolatesForeignKey,
-				)
+		// var pgErr *pgconn.PgError
+		// if errors.As(err, &pgErr) {
+		// 	if pgErr.Code == pgxViolatesForeignKeyErrorCode {
+		// 		return fmt.Errorf(
+		// 			"%v: %w",
+		// 			err,
+		// 			core_postgres_pool.ErrViolatesForeignKey,
+		// 		)
+		// 	}
+		// }
+		pgErr, ok := errors.AsType[*pgconn.PgError](err)
+		if ok {
+			switch pgErr.Code {
+			case pgxViolatesForeignKeyErrorCode:
+				return fmt.Errorf("%v: %w", err, core_postgres_pool.ErrViolatesForeignKey)
+
+			case pgxUniqueViolationKeyErrorCode:
+				return fmt.Errorf("%v: %w", err, core_postgres_pool.ErrUniqueViolation)
 			}
 		}
 
