@@ -4,12 +4,13 @@ import (
 	"context"
 	"fmt"
 
+	"github.com/google/uuid"
 	core_errors "github.com/pchek28/TODO_APP_GOLANG/internal/core/errors"
 )
 
 func (r *UsersRepository) DeleteUser(
 	ctx context.Context,
-	id int,
+	id uuid.UUID,
 ) error {
 	ctx, cancel := context.WithTimeout(ctx, r.pool.OpTimeOut())
 	defer cancel()

@@ -11,8 +11,10 @@ import (
 	core_config "github.com/pchek28/TODO_APP_GOLANG/internal/core/config"
 	core_logger "github.com/pchek28/TODO_APP_GOLANG/internal/core/logger"
 	core_pgx_pool "github.com/pchek28/TODO_APP_GOLANG/internal/core/repository/postgres/pool/pgx"
+	core_sso "github.com/pchek28/TODO_APP_GOLANG/internal/core/sso"
 	core_http_middleware "github.com/pchek28/TODO_APP_GOLANG/internal/core/transport/http/middleware"
 	core_http_server "github.com/pchek28/TODO_APP_GOLANG/internal/core/transport/http/server"
+	auth_transport_http "github.com/pchek28/TODO_APP_GOLANG/internal/features/auth/transport/http"
 	statistics_postgres_repository "github.com/pchek28/TODO_APP_GOLANG/internal/features/statistics/repository/postgres"
 	statistics_service "github.com/pchek28/TODO_APP_GOLANG/internal/features/statistics/service"
 	statistics_transport_http "github.com/pchek28/TODO_APP_GOLANG/internal/features/statistics/transport/http"
@@ -60,12 +62,20 @@ func main() {
 		ctx,
 		core_pgx_pool.NewConfigMust(),
 	)
-
 	if err != nil {
 		logger.Fatal("failed to init postgres connection pool", zap.Error(err))
 	}
 
 	defer pool.Close()
+
+	logger.Debug("initializing sso client")
+	ssoCfg := core_sso.NewConfigMust()
+	ssoClient, ssoConn, err := core_sso.NewClient(ssoCfg.Addr)
+	if err != nil {
+		logger.Fatal("failed to init sso client", zap.Error(err))
+	}
+	defer ssoConn.Close()
+	tokenVerifier := core_sso.NewVerifier(ssoClient, ssoCfg.Issuer, logger)
 
 	logger.Debug("initializing feature", zap.String("feature", "users"))
 	usersRepository := users_postgres_repository.NewUsersRepository(pool)
@@ -87,6 +97,12 @@ func main() {
 	webService := web_service.NewWebService(webRepository)
 	webTransportHTTP := web_transport_http.NewWebHTTPHandler(webService)
 
+	logger.Debug("initializing feature", zap.String("feature", "auth"))
+	authTransportHTTP := auth_transport_http.NewAuthHTTPHandler(
+		ssoClient,
+		auth_transport_http.NewConfigMust(),
+	)
+
 	logger.Debug("initializing HTTP server")
 	httpConfig := core_http_server.NewConfigMust()
 	httpServer := core_http_server.NewHTTPServer(
@@ -98,7 +114,14 @@ func main() {
 		core_http_middleware.Trace(),
 		core_http_middleware.Panic(),
 	)
-	apiVersionRouterV1 := core_http_server.NewApiVersionRouter(core_http_server.ApiVersion1)
+	apiVersionRouterV1 := core_http_server.NewApiVersionRouter(
+		core_http_server.ApiVersion1,
+		core_http_middleware.Authenticate(tokenVerifier),
+	)
+
+	for _, r := range authTransportHTTP.Routes() {
+		logger.Debug("public route", zap.String("method", r.Method), zap.String("path", r.Path))
+	}
 	apiVersionRouterV1.RegisterRoutes(usersTransportHTTP.Routes()...)
 	apiVersionRouterV1.RegisterRoutes(tasksTransportHTTP.Routes()...)
 	apiVersionRouterV1.RegisterRoutes(statisticsTransportHTTP.Routes()...)
@@ -111,6 +134,7 @@ func main() {
 	// apiVersionRouterV2,
 	)
 
+	httpServer.RegisterRoutes(authTransportHTTP.Routes()...)
 	httpServer.RegisterRoutes(webTransportHTTP.Routes()...)
 	httpServer.RegisterSwagger()
 

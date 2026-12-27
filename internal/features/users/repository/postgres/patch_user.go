@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 
+	"github.com/google/uuid"
 	"github.com/pchek28/TODO_APP_GOLANG/internal/core/domain"
 	core_errors "github.com/pchek28/TODO_APP_GOLANG/internal/core/errors"
 	core_postgres_pool "github.com/pchek28/TODO_APP_GOLANG/internal/core/repository/postgres/pool"
@@ -12,7 +13,7 @@ import (
 
 func (r *UsersRepository) PatchUser(
 	ctx context.Context,
-	id int,
+	id uuid.UUID,
 	user domain.User,
 ) (domain.User, error) {
 	ctx, cancel := context.WithTimeout(ctx, r.pool.OpTimeOut())

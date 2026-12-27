@@ -4,6 +4,7 @@ import (
 	"context"
 	"net/http"
 
+	"github.com/google/uuid"
 	"github.com/pchek28/TODO_APP_GOLANG/internal/core/domain"
 	core_http_server "github.com/pchek28/TODO_APP_GOLANG/internal/core/transport/http/server"
 )
@@ -19,22 +20,25 @@ type TasksService interface {
 	) (domain.Task, error)
 	GetTasks(
 		ctx context.Context,
-		userID *int,
+		userID uuid.UUID,
 		limit *int,
 		offset *int,
 	) ([]domain.Task, error)
 	GetTask(
 		ctx context.Context,
 		id int,
+		userID uuid.UUID,
 	) (domain.Task, error)
 	DeleteTask(
 		ctx context.Context,
 		id int,
+		userID uuid.UUID,
 	) error
 	PatchTask(
 		ctx context.Context,
 		id int,
 		patch domain.TaskPatch,
+		userID uuid.UUID,
 	) (domain.Task, error)
 }
 

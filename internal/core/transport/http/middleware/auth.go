@@ -7,6 +7,7 @@ import (
 	"net/http"
 	"strings"
 
+	"github.com/google/uuid"
 	core_auth "github.com/pchek28/TODO_APP_GOLANG/internal/core/auth"
 )
 
@@ -46,6 +47,31 @@ func RequireAdmin() Middleware {
 				writeAuthError(w, http.StatusForbidden, "admin only")
 				return
 			}
+			next.ServeHTTP(w, r)
+		})
+	}
+}
+
+func RequireSelfOrAdmin(param string) Middleware {
+	return func(next http.Handler) http.Handler {
+		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			id, ok := core_auth.FromContext(r.Context())
+			if !ok {
+				writeAuthError(w, http.StatusUnauthorized, "missing identify")
+				return
+			}
+
+			target, err := uuid.Parse(r.PathValue(param))
+			if err != nil {
+				writeAuthError(w, http.StatusBadRequest, "invalid id")
+				return
+			}
+
+			if !id.CanAccessUser(target) {
+				writeAuthError(w, http.StatusForbidden, "forbidden")
+				return
+			}
+
 			next.ServeHTTP(w, r)
 		})
 	}

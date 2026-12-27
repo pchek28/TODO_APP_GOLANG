@@ -3,8 +3,8 @@ package users_transport_http
 import (
 	"net/http"
 
+	core_auth "github.com/pchek28/TODO_APP_GOLANG/internal/core/auth"
 	core_logger "github.com/pchek28/TODO_APP_GOLANG/internal/core/logger"
-	core_http_request "github.com/pchek28/TODO_APP_GOLANG/internal/core/transport/http/request"
 	core_http_response "github.com/pchek28/TODO_APP_GOLANG/internal/core/transport/http/response"
 )
 
@@ -26,14 +26,9 @@ func (h *UsersHTTPHandler) GetUser(rw http.ResponseWriter, r *http.Request) {
 	log := core_logger.FromContext(ctx)
 	responseHandler := core_http_response.NewHTTPResponseHandler(log, rw)
 
-	userID, err := core_http_request.GetIntPathValue(r, "id")
-	if err != nil {
-		responseHandler.ErrorResponse(err, "failed to get `userID` path value")
+	identify, _ := core_auth.FromContext(r.Context())
 
-		return
-	}
-
-	user, err := h.usersService.GetUser(ctx, userID)
+	user, err := h.usersService.GetUser(ctx, identify.UserID)
 	if err != nil {
 		responseHandler.ErrorResponse(err, "failed to get user")
 

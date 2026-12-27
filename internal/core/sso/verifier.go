@@ -12,7 +12,9 @@ import (
 	"github.com/golang-jwt/jwt/v5"
 	"github.com/google/uuid"
 	core_auth "github.com/pchek28/TODO_APP_GOLANG/internal/core/auth"
+	core_logger "github.com/pchek28/TODO_APP_GOLANG/internal/core/logger"
 	ssov1 "github.com/pchek28/protos/gen/go/sso"
+	"go.uber.org/zap"
 )
 
 const (
@@ -25,6 +27,7 @@ const (
 type Verifier struct {
 	client ssov1.AuthClient
 	issuer string
+	log    *core_logger.Logger
 
 	fetchMu sync.Mutex
 
@@ -40,10 +43,11 @@ type claims struct {
 	jwt.RegisteredClaims
 }
 
-func NewVerifier(client ssov1.AuthClient, issuer string) *Verifier {
+func NewVerifier(client ssov1.AuthClient, issuer string, log *core_logger.Logger) *Verifier {
 	return &Verifier{
 		client: client,
 		issuer: issuer,
+		log:    log,
 		keys:   map[string]ed25519.PublicKey{},
 	}
 }
@@ -120,6 +124,9 @@ func (v *Verifier) refresh(ctx context.Context) error {
 	}
 
 	err := v.fetch(ctx)
+	if err != nil {
+		v.log.Warn("failed to refrrsh sso sighing keys", zap.Error(err))
+	}
 
 	v.mu.Lock()
 	v.lastTry = time.Now()
@@ -140,11 +147,15 @@ func (v *Verifier) fetch(ctx context.Context) error {
 
 	keys := make(map[string]ed25519.PublicKey, len(resp.GetKeys()))
 	for _, k := range resp.GetKeys() {
-		if k.GetKty() != "OKP" || k.GetKty() != "ed25519" {
+		if k.GetKty() != "OKP" || k.GetCrv() != "Ed25519" {
+			v.log.Warn("skipping jwks key: unsupported type",
+				zap.String("kid", k.GetKid()), zap.String("kty", k.GetKty()), zap.String("crv", k.GetCrv()))
 			continue
 		}
 		x, err := base64.RawURLEncoding.DecodeString(k.GetX())
 		if err != nil || len(x) != ed25519.PublicKeySize {
+			v.log.Warn("skipping jwks key: bad x",
+				zap.String("kid", k.GetKid()), zap.Int("x_len", len(k.GetX())), zap.Error(err))
 			continue
 		}
 		keys[k.GetKid()] = ed25519.PublicKey(x)

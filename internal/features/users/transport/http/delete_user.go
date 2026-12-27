@@ -3,8 +3,8 @@ package users_transport_http
 import (
 	"net/http"
 
+	core_auth "github.com/pchek28/TODO_APP_GOLANG/internal/core/auth"
 	core_logger "github.com/pchek28/TODO_APP_GOLANG/internal/core/logger"
-	core_http_request "github.com/pchek28/TODO_APP_GOLANG/internal/core/transport/http/request"
 	core_http_response "github.com/pchek28/TODO_APP_GOLANG/internal/core/transport/http/response"
 )
 
@@ -23,13 +23,9 @@ func (h *UsersHTTPHandler) DeleteUser(rw http.ResponseWriter, r *http.Request) {
 	log := core_logger.FromContext(ctx)
 	responseHandler := core_http_response.NewHTTPResponseHandler(log, rw)
 
-	userID, err := core_http_request.GetIntPathValue(r, "id")
-	if err != nil {
-		responseHandler.ErrorResponse(err, "failed to get userID path value")
-		return
-	}
+	identify, _ := core_auth.FromContext(r.Context())
 
-	if err := h.usersService.DeleteUser(ctx, userID); err != nil {
+	if err := h.usersService.DeleteUser(ctx, identify.UserID); err != nil {
 		responseHandler.ErrorResponse(
 			err,
 			"failed to delete user",

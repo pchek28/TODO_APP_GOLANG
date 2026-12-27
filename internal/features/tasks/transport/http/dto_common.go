@@ -3,6 +3,7 @@ package tasks_transport_http
 import (
 	"time"
 
+	"github.com/google/uuid"
 	"github.com/pchek28/TODO_APP_GOLANG/internal/core/domain"
 )
 
@@ -14,7 +15,7 @@ type TaskDTOResponse struct {
 	Completed    bool       `json:"completed"`
 	CreatedAt    time.Time  `json:"created_at" example:"2023-01-01T00:00:00Z"`
 	CompletedAt  *time.Time `json:"completed_at" example:"2023-01-01T00:00:00Z"`
-	AuthorUserID int        `json:"author_user_id" example:"1"`
+	AuthorUserID uuid.UUID  `json:"author_user_id" swaggertype:"string" format:"uuid" example:"2e154667-1a62-4b63-b020-5ff56276277e"`
 }
 
 func taskDTOFromDomain(task domain.Task) TaskDTOResponse {

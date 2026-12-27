@@ -24,7 +24,7 @@ type AuthHTTPHandler struct {
 	cfg Config
 }
 
-func NewUathHTTPHandler(sso ssov1.AuthClient, cfg Config) *AuthHTTPHandler {
+func NewAuthHTTPHandler(sso ssov1.AuthClient, cfg Config) *AuthHTTPHandler {
 	return &AuthHTTPHandler{sso: sso, cfg: cfg}
 }
 
@@ -37,7 +37,7 @@ func (h *AuthHTTPHandler) Routes() []core_http_server.Route {
 		},
 		{
 			Method:  http.MethodPost,
-			Path:    "api/v1/auth/login",
+			Path:    "/api/v1/auth/login",
 			Handler: h.Login,
 		},
 	}

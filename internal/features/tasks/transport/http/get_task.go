@@ -3,6 +3,7 @@ package tasks_transport_http
 import (
 	"net/http"
 
+	core_auth "github.com/pchek28/TODO_APP_GOLANG/internal/core/auth"
 	core_logger "github.com/pchek28/TODO_APP_GOLANG/internal/core/logger"
 	core_http_request "github.com/pchek28/TODO_APP_GOLANG/internal/core/transport/http/request"
 	core_http_response "github.com/pchek28/TODO_APP_GOLANG/internal/core/transport/http/response"
@@ -32,7 +33,9 @@ func (h *TasksHTTPHandler) GetTask(rw http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	task, err := h.tasksService.GetTask(ctx, taskID)
+	identify, _ := core_auth.FromContext(r.Context())
+
+	task, err := h.tasksService.GetTask(ctx, taskID, identify.UserID)
 	if err != nil {
 		responseHandler.ErrorResponse(
 			err,

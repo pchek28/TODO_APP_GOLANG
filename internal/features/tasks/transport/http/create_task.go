@@ -3,6 +3,7 @@ package tasks_transport_http
 import (
 	"net/http"
 
+	core_auth "github.com/pchek28/TODO_APP_GOLANG/internal/core/auth"
 	"github.com/pchek28/TODO_APP_GOLANG/internal/core/domain"
 	core_logger "github.com/pchek28/TODO_APP_GOLANG/internal/core/logger"
 	core_http_request "github.com/pchek28/TODO_APP_GOLANG/internal/core/transport/http/request"
@@ -10,9 +11,8 @@ import (
 )
 
 type CreateTaskRequest struct {
-	Title        string  `json:"title" validate:"required,min=1,max=100" example:"Task title"`
-	Description  *string `json:"description" validate:"omitempty,min=1,max=1000" example:"Task description"`
-	AuthorUserId int     `json:"author_user_id" validate:"required" example:"1"`
+	Title       string  `json:"title" validate:"required,min=1,max=100" example:"Task title"`
+	Description *string `json:"description" validate:"omitempty,min=1,max=1000" example:"Task description"`
 }
 
 type CreateTaskResponse TaskDTOResponse
@@ -42,10 +42,12 @@ func (h *TasksHTTPHandler) CreateTask(rw http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	identify, _ := core_auth.FromContext(r.Context())
+
 	taskDomain := domain.NewTaskUnitialized(
 		request.Title,
 		request.Description,
-		request.AuthorUserId,
+		identify.UserID,
 	)
 
 	taskDomain, err := h.tasksService.CreateTask(ctx, taskDomain)
