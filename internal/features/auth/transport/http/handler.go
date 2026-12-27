@@ -40,6 +40,11 @@ func (h *AuthHTTPHandler) Routes() []core_http_server.Route {
 			Path:    "/api/v1/auth/login",
 			Handler: h.Login,
 		},
+		{
+			Method:  http.MethodPost,
+			Path:    "/api/v1/auth/refresh",
+			Handler: h.Refresh,
+		},
 	}
 }
 
