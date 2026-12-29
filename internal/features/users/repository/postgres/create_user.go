@@ -2,10 +2,13 @@ package users_postgres_repository
 
 import (
 	"context"
+	"errors"
 	"fmt"
 
 	"github.com/google/uuid"
 	"github.com/pchek28/TODO_APP_GOLANG/internal/core/domain"
+	core_errors "github.com/pchek28/TODO_APP_GOLANG/internal/core/errors"
+	core_postgres_pool "github.com/pchek28/TODO_APP_GOLANG/internal/core/repository/postgres/pool"
 )
 
 func (r *UsersRepository) CreateUser(
@@ -31,6 +34,9 @@ func (r *UsersRepository) CreateUser(
 		&userModel.FullName,
 		&userModel.PhoneNumber,
 	)
+	if errors.Is(err, core_postgres_pool.ErrUniqueViolation) {
+		return domain.User{}, fmt.Errorf("profile already exists or phone is taken: %w", core_errors.ErrConflict)
+	}
 	if err != nil {
 		return domain.User{}, fmt.Errorf("scan error: %w", err)
 	}

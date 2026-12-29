@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TODO</title>
+<style>
+  :root { color-scheme: light dark; }
+  body { font: 16px system-ui, sans-serif; max-width: 420px; margin: 40px auto; padding: 0 16px; }
+  input, button { font: inherit; padding: 8px; margin: 4px 0; box-sizing: border-box; }
+  form input { width: 100%; }
+  ul { list-style: none; padding: 0; }
+  li { display: flex; gap: 8px; align-items: center; }
+  li span { flex: 1; overflow-wrap: anywhere; }
+  .done { text-decoration: line-through; opacity: .6; }
+  #msg { color: #c33; min-height: 1.4em; }
+</style>
+</head>
+<body>
+<h1>TODO</h1>
+<p id="msg" role="alert"></p>
+
+<form id="auth" hidden>
+  <input name="email" type="email" placeholder="Email" autocomplete="username" required>
+  <input name="password" type="password" placeholder="Пароль (от 8 символов)" autocomplete="current-password" required minlength="8">
+  <button value="login">Войти</button>
+  <button value="register">Зарегистрироваться</button>
+</form>
+
+<form id="profile" hidden>
+  <input name="full_name" placeholder="Имя" required minlength="2" maxlength="100">
+  <input name="phone_number" placeholder="+79991234567" required pattern="\+[1-9][0-9]{10,13}">
+  <button>Создать профиль</button>
+</form>
+
+<section id="tasks" hidden>
+  <form id="add">
+    <input name="title" placeholder="Новая задача" required maxlength="100">
+    <button>Добавить</button>
+  </form>
+  <ul id="list"></ul>
+</section>
+
+<button id="logout" hidden>Выйти</button>
+
+<script>
+const $ = id => document.getElementById(id);
+const say = text => { $('msg').textContent = text || ''; };
+
+function show(name) {
+  for (const id of ['auth', 'profile', 'tasks']) $(id).hidden = id !== name;
+  $('logout').hidden = name === 'auth';
+}
+
+// Refresh-токен одноразовый: обновляем строго по одному разу, в том числе из разных вкладок.
+let refreshing = null;
+function refresh() {
+  if (!refreshing) {
+    const run = () => fetch('/api/v1/auth/refresh', { method: 'POST' }).then(r => r.ok);
+    refreshing = (navigator.locks ? navigator.locks.request('refresh', run) : run())
+      .finally(() => { refreshing = null; });
+  }
+  return refreshing;
+}
+
+async function api(method, url, body, retry = true) {
+  const res = await fetch(url, {
+    method,
+    headers: body ? { 'Content-Type': 'application/json' } : {},
+    body: body ? JSON.stringify(body) : undefined,
+  });
+  const isAuth = url.startsWith('/api/v1/auth/');
+  if (res.status === 401 && !isAuth) {
+    if (retry && await refresh()) return api(method, url, body, false);
+    show('auth');
+  }
+  const text = await res.text();
+  let data = null;
+  try { data = text ? JSON.parse(text) : null; } catch { data = { error: text }; }
+  if (!res.ok) {
+    const err = new Error((data && (data.message || data.error)) || res.statusText);
+    err.status = res.status;
+    throw err;
+  }
+  return data;
+}
+
+function run(fn) {
+  return async event => {
+    if (event) event.preventDefault();
+    say('');
+    try { await fn(event); } catch (e) { say(e.message); }
+  };
+}
+
+async function start() {
+  const id = localStorage.getItem('user_id');
+  if (!id) return show('auth');
+  try {
+    await api('GET', '/api/v1/users/' + id);
+  } catch (e) {
+    if (e.status === 404) return show('profile');
+    if (e.status === 401) return;
+    throw e;
+  }
+  show('tasks');
+  await loadTasks();
+}
+
+async function loadTasks() {
+  const tasks = await api('GET', '/api/v1/tasks') || [];
+  $('list').replaceChildren(...tasks.map(task => {
+    const li = document.createElement('li');
+    const box = document.createElement('input');
+    box.type = 'checkbox';
+    box.checked = task.completed;
+    box.onchange = run(async () => {
+      try { await api('PATCH', '/api/v1/tasks/' + task.id, { completed: box.checked }); }
+      finally { await loadTasks(); }
+    });
+    const title = document.createElement('span');
+    title.textContent = task.title;
+    if (task.completed) title.className = 'done';
+    const del = document.createElement('button');
+    del.textContent = 'Удалить';
+    del.onclick = run(async () => {
+      await api('DELETE', '/api/v1/tasks/' + task.id);
+      await loadTasks();
+    });
+    li.append(box, title, del);
+    return li;
+  }));
+}
+
+const fields = form => Object.fromEntries(new FormData(form));
+
+$('auth').onsubmit = run(async event => {
+  const creds = fields($('auth'));
+  if (event.submitter && event.submitter.value === 'register') {
+    await api('POST', '/api/v1/auth/register', creds);
+  }
+  const user = await api('POST', '/api/v1/auth/login', creds);
+  localStorage.setItem('user_id', user.user_id); // не секрет, токены лежат в HttpOnly-cookies
+  $('auth').reset();
+  await start();
+});
+
+$('profile').onsubmit = run(async () => {
+  await api('POST', '/api/v1/users', fields($('profile')));
+  await start();
+});
+
+$('add').onsubmit = run(async () => {
+  await api('POST', '/api/v1/tasks', fields($('add')));
+  $('add').reset();
+  await loadTasks();
+});
+
+$('logout').onclick = run(async () => {
+  await api('POST', '/api/v1/auth/logout');
+  localStorage.removeItem('user_id');
+  show('auth');
+});
+
+run(start)();
+</script>
+</body>
+</html>

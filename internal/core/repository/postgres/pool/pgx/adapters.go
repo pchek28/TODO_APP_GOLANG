@@ -36,38 +36,30 @@ func mapErrors(err error) error {
 		pgxUniqueViolationKeyErrorCode = "23505"
 	)
 
-	if err != nil {
-		if errors.Is(err, pgx.ErrNoRows) {
-			return core_postgres_pool.ErrNoRows
-		}
-
-		// var pgErr *pgconn.PgError
-		// if errors.As(err, &pgErr) {
-		// 	if pgErr.Code == pgxViolatesForeignKeyErrorCode {
-		// 		return fmt.Errorf(
-		// 			"%v: %w",
-		// 			err,
-		// 			core_postgres_pool.ErrViolatesForeignKey,
-		// 		)
-		// 	}
-		// }
-		pgErr, ok := errors.AsType[*pgconn.PgError](err)
-		if ok {
-			switch pgErr.Code {
-			case pgxViolatesForeignKeyErrorCode:
-				return fmt.Errorf("%v: %w", err, core_postgres_pool.ErrViolatesForeignKey)
-
-			case pgxUniqueViolationKeyErrorCode:
-				return fmt.Errorf("%v: %w", err, core_postgres_pool.ErrUniqueViolation)
-			}
-		}
-
-		return err
+	if errors.Is(err, pgx.ErrNoRows) {
+		return core_postgres_pool.ErrNoRows
 	}
 
-	return fmt.Errorf(
-		"%v: %w",
-		err,
-		core_postgres_pool.ErrUnknown,
-	)
+	// var pgErr *pgconn.PgError
+	// if errors.As(err, &pgErr) {
+	// 	if pgErr.Code == pgxViolatesForeignKeyErrorCode {
+	// 		return fmt.Errorf(
+	// 			"%v: %w",
+	// 			err,
+	// 			core_postgres_pool.ErrViolatesForeignKey,
+	// 		)
+	// 	}
+	// }
+	pgErr, ok := errors.AsType[*pgconn.PgError](err)
+	if ok {
+		switch pgErr.Code {
+		case pgxViolatesForeignKeyErrorCode:
+			return fmt.Errorf("%w: %w", err, core_postgres_pool.ErrViolatesForeignKey)
+
+		case pgxUniqueViolationKeyErrorCode:
+			return fmt.Errorf("%w: %w", err, core_postgres_pool.ErrUniqueViolation)
+		}
+	}
+
+	return err
 }

@@ -1,0 +1,14 @@
+# Compose сам объединяет этот файл с docker-compose.yaml.
+services:
+  todoapp:
+    environment:
+      SSO_ADDR: sso:44044
+      SSO_ISSUER: sso
+      AUTH_COOKIE_SECURE: "false"   # true только при HTTPS
+    networks:
+      - default      # связь со своей базой
+      - todo-net     # связь с sso
+
+networks:
+  todo-net:
+    external: true
